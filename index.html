@@ -1316,8 +1316,9 @@ body { min-height: 100vh; }
    - حروف الجر (type: "preposition"): معناها الدقيق وفي summary استخداماتها.
    - أدوات التعريف والتنكير (type: "article"): معناها وفي summary حالات الاستخدام.
    - الأسماء والصفات (type: "word"): معناها والمفرد والمذكر/المؤنث.
-4. إزالة التكرار بحيث تذكر كل كلمة مرة واحدة فقط.
-5. إخراج النتيجة حصراً بصيغة JSON بدون أي شرح خارجي:
+4. حقل "meaning" مخصص للمعاني العربية المختصرة فقط بدون شروحات نحوية أو أقواس طويلة. أي شرح نحوي أو حالة استخدام أو دمج حروف جر يُكتب حصراً في حقل "summary".
+5. إزالة التكرار بحيث تذكر كل كلمة مرة واحدة فقط.
+6. إخراج النتيجة حصراً بصيغة JSON بدون أي شرح خارجي:
 
 {
   "sentences": [{ "italian": "الجملة الإيطالية كاملة", "arabic": "الترجمة العربية" }],
@@ -1464,18 +1465,72 @@ ${lines.join('\n')}
     const nk = normalizeKey(word);
     return ek !== nk && ACCENT_SENSITIVE_BASE.has(nk);
   }
-  function normalizeMeaning(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function normalizeMeaning(s) {
+    return String(s || '')
+      .replace(/\([^)]*\)/g, ' ')               // ignore parenthetical notes for comparison
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // strip Arabic diacritics & tatweel
+      .replace(/[أإآ]/g, 'ا')                    // unify Arabic alef forms
+      .replace(/ى/g, 'ي')                        // unify alef maqsura
+      .replace(/[`'"«».,!?;:،؛]/g, ' ')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function stripParentheticalNotes(s) {
+    return String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function splitMeaningTokens(s) {
+    const str = String(s || '').trim();
+    if (!str) return [];
+    const tokens = [];
+    let buf = '';
+    let depth = 0;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '(') depth++;
+      else if (ch === ')' && depth > 0) depth--;
+      if (depth === 0 && (ch === '•' || ch === '|' || ch === '/' || ch === '،' || ch === ',' || ch === '؛' || ch === ';')) {
+        const t = buf.trim();
+        if (t) tokens.push(t);
+        buf = '';
+      } else {
+        buf += ch;
+      }
+    }
+    const last = buf.trim();
+    if (last) tokens.push(last);
+    return tokens;
+  }
   function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
-  function mergeMeanings(oldM, newM) {
-    oldM = String(oldM || '').trim(); newM = String(newM || '').trim();
-    if (!oldM) return newM; if (!newM) return oldM;
-    const parts = oldM.split(new RegExp('\\s*[•|]\\s*')).map(s => s.trim()).filter(Boolean);
-    if (parts.map(normalizeMeaning).includes(normalizeMeaning(newM))) return oldM;
-    return oldM + MEANING_SEPARATOR + newM;
+  function mergeMeanings(oldM, newM, wordType = '') {
+    oldM = String(oldM || '').trim();
+    newM = String(newM || '').trim();
+    if (!oldM) return (wordType === 'article' || wordType === 'preposition') ? (stripParentheticalNotes(newM) || newM) : newM;
+    if (!newM) return oldM;
+
+    const isFuncWord = (wordType === 'article' || wordType === 'preposition');
+    const existingTokens = splitMeaningTokens(oldM);
+    const seen = new Set(existingTokens.map(normalizeMeaning).filter(Boolean));
+    const incomingTokens = splitMeaningTokens(newM);
+    const toAdd = [];
+
+    for (const rawTok of incomingTokens) {
+      const cleanTok = isFuncWord ? stripParentheticalNotes(rawTok) : rawTok;
+      if (!cleanTok) continue;
+      const norm = normalizeMeaning(cleanTok);
+      if (!norm || seen.has(norm)) continue;
+      // For function words (articles/prepositions), avoid bloating beyond 4 distinct short meanings
+      if (isFuncWord && seen.size >= 4) continue;
+      seen.add(norm);
+      toAdd.push(cleanTok);
+    }
+
+    if (!toAdd.length) return oldM;
+    return oldM + MEANING_SEPARATOR + toAdd.join(' / ');
   }
-  function compareMeanings(oldM, newM) {
-    const merged = mergeMeanings(oldM, newM);
+  function compareMeanings(oldM, newM, wordType = '') {
+    const merged = mergeMeanings(oldM, newM, wordType);
     return { merged, added: merged !== String(oldM || '').trim(), same: merged === String(oldM || '').trim() };
   }
 
@@ -1822,7 +1877,7 @@ ${lines.join('\n')}
       const key = exactKey(entry.word); if (!key) return;
       if (map.has(key)) {
         const ex = map.get(key);
-        ex.meaning = mergeMeanings(ex.meaning, entry.meaning);
+        ex.meaning = mergeMeanings(ex.meaning, entry.meaning, ex.type || entry.type || 'word');
         if (!ex.lemma && entry.lemma) ex.lemma = entry.lemma;
         if (!ex.summary && entry.summary) ex.summary = entry.summary;
         if (ex.type === 'word' && entry.type !== 'word') ex.type = entry.type;
@@ -2720,7 +2775,8 @@ ${lines.join('\n')}
         return;
       }
       const oldM = String(old.meaning || '').trim();
-      const cmp = compareMeanings(oldM, entry.meaning);
+      const effectiveType = (old.type && old.type !== 'word') ? old.type : (entry.type || 'word');
+      const cmp = compareMeanings(oldM, entry.meaning, effectiveType);
       if (cmp.same) { dictSkipped.push({ word: entry.word, key: targetKey, reason: 'نفس المعنى', oldMeaning: oldM }); return; }
       dictOps.push({ key: targetKey, kind: 'meaning-added', data: { word: entry.word || old.word || '', lemma: old.lemma || entry.lemma || entry.word, type: (old.type && old.type !== 'word') ? old.type : (entry.type || 'word'), meaning: cmp.merged, summary: old.summary || entry.summary || '', updated_at: Date.now() } });
     });
@@ -3259,7 +3315,8 @@ ${lines.join('\n')}
 5. الحقول المسموح تعديلها فقط:
    - sentences: "italian" أو "arabic"
    - dictionary: "word" أو "lemma" أو "type" (verb|preposition|article|word) أو "meaning" أو "summary"
-6. إذا لم تجد أي خطأ حقيقي في الدفعة، أرجع: { "fixes": [] }
+6. إذا كان حقل "meaning" يحتوي على تكرارات مفصولة بـ " • " أو "/" (مثل "في / إلى • إلى / في" أو ملاحظات نحوية مكررة)، فاختصره إلى صيغة واحدة نظيفة بدون تكرار المعاني المتشابهة مع الاحتفاظ فقط بالمعاني المختلفة فعلاً، وانقل أي شرح نحوي طويل إلى "summary".
+7. إذا لم تجد أي خطأ حقيقي في الدفعة، أرجع: { "fixes": [] }
 
 صيغة الإرجاع المطلوبة:
 {
