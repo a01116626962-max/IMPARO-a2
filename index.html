@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#2d7a68" />
-<title>Imparo Ingester — إدارة ذكية للأفعال</title>
+<title>Imparo Ingester — A1 &amp; A2</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%232d7a68'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='Georgia'>I</text></svg>">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -29,6 +29,79 @@ html, body {
   -webkit-font-smoothing: antialiased; overscroll-behavior-y: none;
 }
 body { min-height: 100vh; }
+
+/* ============ Level Gate (A1 / A2 Selector) ============ */
+.level-gate {
+  position: fixed; inset: 0; z-index: 300;
+  background: radial-gradient(circle at top right, #e4f1ed 0%, #f7f5f0 55%, #eef4ff 100%);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.level-gate-card {
+  width: 100%; max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 32px 24px 26px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: slideUp .28s ease;
+}
+.gate-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.gate-brand .brand-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--primary); box-shadow: 0 0 0 6px var(--primary-soft);
+}
+.gate-brand h1 { font-size: 26px; font-weight: 800; color: var(--primary-dark); }
+.gate-sub {
+  font-size: 13.5px; color: var(--text-soft);
+  margin-bottom: 24px; line-height: 1.6;
+}
+.level-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.level-card {
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 20px;
+  padding: 22px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: transform .14s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.level-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30,45,40,.08);
+}
+.level-card:active { transform: scale(.97); }
+.level-card.a1:hover { border-color: var(--primary); background: var(--primary-soft); }
+.level-card.a2:hover { border-color: var(--info); background: var(--info-soft); }
+.level-pill {
+  font-family: "Georgia", serif;
+  font-size: 32px; font-weight: 800; line-height: 1;
+  width: 68px; height: 68px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+}
+.level-card.a1 .level-pill { background: linear-gradient(135deg, #2d7a68, #4caf7d); box-shadow: 0 6px 14px rgba(45,122,104,.28); }
+.level-card.a2 .level-pill { background: linear-gradient(135deg, #4a6ee0, #7c4dcc); box-shadow: 0 6px 14px rgba(74,110,224,.28); }
+.level-name { font-size: 14px; font-weight: 800; color: var(--text); }
+.level-proj {
+  font-family: "Consolas", monospace;
+  font-size: 10.5px; color: var(--text-soft);
+  background: var(--surface); padding: 2px 8px;
+  border-radius: 999px; border: 1px solid var(--border);
+  direction: ltr;
+}
+.gate-hint {
+  margin-top: 18px;
+  font-size: 11.5px; color: var(--text-soft);
+}
+
 .app { max-width: 720px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
 
 .app-header {
@@ -39,15 +112,32 @@ body { min-height: 100vh; }
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); flex-shrink: 0; }
-.brand h1 { font-size: 16px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
-.brand .subtitle { font-size: 10px; font-weight: 700; color: var(--text-soft); display: block; margin-top: -2px; letter-spacing: .4px; }
-.header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.brand h1 { font-size: 15.5px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+.brand .subtitle { font-size: 9.5px; font-weight: 700; color: var(--text-soft); display: block; margin-top: -2px; letter-spacing: .4px; }
+.header-actions { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+
+.level-switch-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: inherit; font-size: 12px; font-weight: 800;
+  color: var(--primary-dark);
+  cursor: pointer; white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: transform .12s ease, border-color .15s ease, background .15s ease;
+}
+.level-switch-btn.is-a2 { color: var(--info); border-color: #c9d9f5; background: #f4f7ff; }
+.level-switch-btn.is-a1 { color: var(--primary-dark); border-color: #c7e8db; background: #f1faf6; }
+.level-switch-btn:hover { transform: translateY(-1px); }
+.level-switch-btn:active { transform: scale(.96); }
 
 .btn-prompt {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 8px 11px;
+  padding: 8px 10px;
   border: none; border-radius: 999px;
   font-family: inherit; font-size: 12px; font-weight: 800;
   cursor: pointer; white-space: nowrap;
@@ -58,6 +148,14 @@ body { min-height: 100vh; }
 .btn-prompt.verbs { background: var(--purple); color: #fff; box-shadow: 0 4px 10px rgba(124,77,204,.22); }
 .btn-prompt.drive { background: var(--info); color: #fff; box-shadow: 0 4px 10px rgba(74,110,224,.22); }
 .btn-prompt.copied { background: var(--success) !important; box-shadow: 0 4px 10px rgba(76,175,125,.22); }
+
+.btn-icon {
+  background: transparent; border: none; width: 34px; height: 34px;
+  border-radius: 50%; font-size: 16px; color: var(--text-soft);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s ease;
+}
+.btn-icon:hover { background: rgba(0,0,0,.06); color: var(--text); }
 
 .app-main { flex: 1; padding: 16px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -80,18 +178,141 @@ body { min-height: 100vh; }
 .tab-btn:hover { background: var(--surface-2); }
 .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(45,122,104,.25); }
 .tab-btn[data-tab="drive"].active { background: var(--info); box-shadow: 0 3px 10px rgba(74,110,224,.25); }
+.tab-btn[data-tab="audit"].active { background: #7c3aed; box-shadow: 0 3px 10px rgba(124,58,237,.25); }
+.btn-ai-audit { background: #7c3aed; color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,.22); }
+.btn-ai-audit:hover:not(:disabled) { background: #6d28d9; }
+.audit-controls {
+  display: grid; grid-template-columns: 1.5fr .8fr .8fr; gap: 10px; margin-bottom: 12px;
+}
+.audit-controls label { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-soft); margin-bottom: 4px; }
+.audit-controls select, .audit-controls input {
+  width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); font-family: inherit; font-size: 13px; color: var(--text);
+}
+.audit-check-row {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-soft);
+  margin: 8px 0 12px; cursor: pointer;
+}
+.audit-check-row input { width: 16px; height: 16px; accent-color: #7c3aed; }
+.audit-diff-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.diff-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.diff-card.missing { border-color: var(--danger); background: #fff9f9; opacity: .82; }
+.diff-card.unchanged { border-color: var(--warn); background: #fffdf7; opacity: .85; }
+.diff-card.selected { border-color: #7c3aed; box-shadow: 0 2px 10px rgba(124,58,237,.10); }
+.diff-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.diff-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; }
+.diff-badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.diff-badge.sent { background: #e0f2fe; color: #0369a1; }
+.diff-badge.dict { background: #f3e8ff; color: #6d28d9; }
+.diff-badge.field { background: var(--surface-2); color: var(--text-soft); font-family: monospace; }
+.diff-badge.ok { background: var(--success-soft); color: var(--success); }
+.diff-badge.warn { background: var(--warn-soft); color: #a76b0f; }
+.diff-badge.err { background: var(--danger-soft); color: var(--danger); }
+.diff-reason { font-size: 12px; color: var(--text-soft); background: var(--surface-2); padding: 6px 9px; border-radius: 8px; }
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.diff-box { border-radius: 9px; padding: 8px 10px; font-size: 13px; word-break: break-word; }
+.diff-box.old { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.diff-box.new { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.diff-box-label { font-size: 10.5px; font-weight: 800; margin-bottom: 4px; opacity: .8; }
+.diff-new-input {
+  width: 100%; border: 1px solid #86efac; background: #fff; color: #14532d;
+  border-radius: 7px; padding: 6px 8px; font-family: inherit; font-size: 13px; resize: vertical; min-height: 40px;
+}
+.audit-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--surface-2); border-radius: 10px; margin-top: 12px;
+}
+.audit-undo-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 10px; background: #fef3c7; border: 1px solid #fcd34d;
+  font-size: 12.5px; color: #92400e; margin-top: 10px;
+}
+.audit-stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+}
+.audit-stat-box {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.audit-stat-head {
+  display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--text);
+}
+.audit-stat-nums {
+  display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-soft); gap: 6px; flex-wrap: wrap;
+}
+.audit-stat-nums strong { color: var(--text); }
+.audit-progress {
+  width: 100%; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden;
+}
+.audit-progress-fill {
+  height: 100%; background: linear-gradient(90deg, #7c3aed, #10b981); border-radius: 999px;
+  transition: width .35s ease;
+}
+.audit-progress-fill.dict { background: linear-gradient(90deg, #4a6ee0, #7c3aed); }
+.audit-queue-tabs {
+  display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.audit-queue-tab {
+  flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); font-family: inherit; font-size: 12px; font-weight: 800; color: var(--text-soft);
+  cursor: pointer; transition: all .15s ease;
+}
+.audit-queue-tab.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.audit-queue-search {
+  width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface-2); font-family: inherit; font-size: 12.5px; color: var(--text); margin-bottom: 8px;
+}
+.audit-queue-list {
+  display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; padding-left: 2px;
+}
+.audit-queue-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+}
+.audit-queue-text { min-width: 0; flex: 1; }
+.audit-queue-it { font-size: 12.5px; font-weight: 700; color: var(--text); direction: ltr; text-align: left; }
+.audit-queue-ar { font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
+.audit-queue-date { font-size: 10px; color: var(--text-soft); margin-top: 3px; }
+.audit-note-chip {
+  font-size: 11px; color: #6d28d9; background: #f3e8ff; border: 1px solid #ddd6fe;
+  padding: 5px 9px; border-radius: 8px; line-height: 1.5; margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .audit-stats-grid { grid-template-columns: 1fr; }
+}
+.audit-export-meta {
+  font-size: 12px; color: var(--text-soft); margin-top: 8px; line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .tab-nav { gap: 4px; padding: 4px; }
+  .tab-btn { font-size: 11.5px; padding: 9px 4px; gap: 3px; }
+  .audit-controls { grid-template-columns: 1fr; }
+  .diff-grid { grid-template-columns: 1fr; }
+}
 
 .status-bar {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 14px; background: var(--surface);
   border-radius: var(--radius-sm); border: 1px solid var(--border);
   font-size: 13px; color: var(--text-soft); box-shadow: var(--shadow-sm);
 }
+.status-bar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #b9c7c3; transition: background .2s ease; flex-shrink: 0; }
 .sync-dot.online { background: var(--success); box-shadow: 0 0 0 3px rgba(76,175,125,.15); }
 .sync-dot.syncing { background: var(--warn); box-shadow: 0 0 0 3px rgba(235,168,39,.15); animation: pulse 1s infinite; }
 .sync-dot.offline { background: var(--danger); }
 @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+.status-change-level {
+  border: none; background: transparent; color: var(--info);
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; padding: 2px 6px; border-radius: 6px;
+}
+.status-change-level:hover { background: var(--info-soft); }
 
 .card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
 .section-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
@@ -244,7 +465,7 @@ body { min-height: 100vh; }
   transform: translateX(-50%) translateY(20px);
   background: #23302c; color: #fff;
   padding: 11px 20px; border-radius: 999px;
-  font-size: 13.5px; font-weight: 700; z-index: 200;
+  font-size: 13.5px; font-weight: 700; z-index: 400;
   opacity: 0; pointer-events: none;
   transition: opacity .25s ease, transform .25s ease;
   max-width: 88vw; text-align: center;
@@ -255,14 +476,25 @@ body { min-height: 100vh; }
 .toast.err { background: var(--danger); }
 .toast.warn { background: var(--warn); color: #3a2c05; }
 
-.prompt-overlay, .preview-overlay, .verb-prompt-overlay {
+.prompt-overlay, .preview-overlay, .verb-prompt-overlay, .confirm-overlay {
   position: fixed; inset: 0; z-index: 100;
   background: rgba(20,30,28,.55); backdrop-filter: blur(4px);
   display: none; align-items: center; justify-content: center;
   padding: 12px;
 }
-.prompt-overlay.is-open, .preview-overlay.is-open, .verb-prompt-overlay.is-open { display: flex; }
+.confirm-overlay { z-index: 250; }
+.prompt-overlay.is-open, .preview-overlay.is-open, .verb-prompt-overlay.is-open, .confirm-overlay.is-open { display: flex; }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.confirm-box {
+  background: var(--surface); border-radius: var(--radius-lg);
+  padding: 22px 20px; max-width: 360px; width: 100%;
+  text-align: center; box-shadow: var(--shadow-lg);
+  animation: slideUp .2s ease;
+}
+.confirm-msg { font-size: 14.5px; line-height: 1.65; margin-bottom: 18px; white-space: pre-wrap; color: var(--text); }
+.confirm-actions { display: flex; gap: 8px; }
+.confirm-actions .btn { flex: 1; padding: 11px; font-size: 14px; }
 
 .prompt-modal, .verb-prompt-modal {
   background: var(--surface); border-radius: var(--radius-lg);
@@ -331,19 +563,10 @@ body { min-height: 100vh; }
   font-size: 13.5px; font-weight: 700; color: var(--text);
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
-.tense-checkbox-desc {
-  font-size: 11.5px; color: var(--text-soft);
-  margin-top: 3px; line-height: 1.5;
-}
 .tense-checkbox .lock-badge {
   font-size: 9.5px; padding: 1px 6px;
   background: var(--success-soft); color: var(--success);
   border-radius: 4px; font-weight: 800; letter-spacing: .2px;
-}
-.verb-prompt-preview-label {
-  font-size: 12.5px; font-weight: 800;
-  color: var(--purple); margin-bottom: 8px;
-  display: flex; align-items: center; gap: 6px;
 }
 .verb-prompt-preview {
   background: var(--surface-2); border: 1px solid var(--border);
@@ -366,8 +589,8 @@ body { min-height: 100vh; }
   padding: 14px 18px; border-bottom: 1px solid var(--border);
 }
 .preview-modal-header h3 { font-size: 15px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
-.user-badge { font-size: 10px; font-weight: 700; color: var(--text-soft); background: var(--surface-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
-.preview-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.user-badge { font-size: 10px; font-weight: 700; color: var(--text-soft); background: var(--surface-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); direction: ltr; }
+.preview-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
 .preview-stat { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
 .preview-stat .stat-value { font-size: 20px; font-weight: 800; color: var(--primary-dark); display: block; line-height: 1.2; }
 .preview-stat .stat-label { font-size: 10.5px; color: var(--text-soft); margin-top: 2px; font-weight: 700; }
@@ -399,7 +622,6 @@ body { min-height: 100vh; }
 .preview-item-ar.empty-ar { opacity: .55; font-style: italic; }
 .preview-item-word-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
 .preview-item-word { font-family: "Georgia", serif; font-weight: 700; font-size: 14.5px; color: var(--text); word-break: break-word; }
-.preview-item-lemma { font-family: "Georgia", serif; font-style: italic; font-size: 11.5px; color: var(--text-soft); margin-bottom: 4px; }
 .preview-item-meaning { font-size: 13px; color: var(--text); margin-bottom: 4px; line-height: 1.5; word-break: break-word; }
 .preview-item-summary { font-size: 11.5px; color: var(--text-soft); line-height: 1.6; margin-top: 6px; padding: 7px 9px; background: var(--surface); border-radius: 6px; border: 1px solid var(--border); white-space: pre-wrap; word-break: break-word; }
 .preview-badge { font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 800; letter-spacing: .2px; }
@@ -416,6 +638,59 @@ body { min-height: 100vh; }
 .preview-modal-footer .btn-info { flex: 2; }
 .preview-modal-footer .btn-ghost { flex: 1; }
 
+/* ============ Verb Collision Cards (fixed missing styles) ============ */
+.collision-bulk {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 10px 12px; background: var(--warn-soft);
+  border: 1px solid #f0d8a0; border-radius: 10px; margin-bottom: 6px;
+}
+.collision-bulk-label { font-size: 12px; font-weight: 800; color: #a76b0f; margin-inline-end: 4px; }
+.collision-bulk-btn {
+  border: 1px solid #e5c67f; background: var(--surface); color: #7a520b;
+  padding: 5px 10px; border-radius: 8px; font-family: inherit;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.collision-bulk-btn:hover { background: #fff; border-color: #a76b0f; }
+.collision-card {
+  background: var(--surface); border: 1.5px solid #f0d8a0;
+  border-radius: 12px; padding: 12px; margin-bottom: 8px;
+}
+.collision-header { margin-bottom: 8px; }
+.collision-word {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: "Georgia", serif; font-size: 16px; font-weight: 800; color: var(--text);
+}
+.collision-badge {
+  font-family: inherit; font-size: 10.5px; font-weight: 800;
+  background: var(--warn-soft); color: #a76b0f; padding: 2px 8px; border-radius: 6px;
+}
+.collision-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.collision-side {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px;
+}
+.collision-side.new-side { background: #f4f8ff; border-color: #c9d9f5; }
+.collision-side-label { font-size: 10.5px; font-weight: 800; color: var(--text-soft); margin-bottom: 3px; }
+.collision-side.new-side .collision-side-label { color: var(--info); }
+.collision-side-meaning { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.collision-side-summary { font-size: 11px; color: var(--text-soft); white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+.collision-actions-title { font-size: 11.5px; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; }
+.collision-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.collision-action-btn {
+  border: 1.5px solid var(--border); background: var(--surface-2);
+  border-radius: 9px; padding: 8px 6px; font-family: inherit;
+  font-size: 11.5px; font-weight: 700; color: var(--text-soft);
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.collision-action-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+.collision-preview {
+  display: none; margin-top: 8px; padding: 8px 10px;
+  background: var(--success-soft); border: 1px dashed var(--success);
+  border-radius: 8px; font-size: 11.5px; color: var(--text);
+}
+.collision-preview.show { display: block; }
+
+/* ============ Drive Action Buttons ============ */
 .drive-action-btn {
   border: 1.5px solid var(--border);
   background: var(--surface);
@@ -449,256 +724,86 @@ body { min-height: 100vh; }
 .drive-action-btn.save { background: var(--success); color: #fff; border-color: var(--success); }
 .drive-action-btn.save:hover { background: #3a9a6a; color: #fff; }
 .drive-action-btn.cancel { background: var(--surface-2); }
-.drive-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
+.drive-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 
+/* ============ Drive Audit UI ============ */
 .drive-audit-tabs {
-  display: flex;
-  gap: 4px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-  overflow-x: auto;
-  flex-wrap: nowrap;
+  display: flex; gap: 4px; padding-bottom: 10px; margin-bottom: 12px;
+  border-bottom: 1px solid var(--border); overflow-x: auto; flex-wrap: nowrap;
 }
 .drive-audit-tab-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-soft);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all .15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+  padding: 8px 12px; border-radius: 8px; font-family: inherit;
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
 }
 .drive-audit-tab-btn:hover { background: var(--surface-2); }
-.drive-audit-tab-btn.active {
-  background: var(--info);
-  color: #fff;
-  border-color: var(--info);
-}
+.drive-audit-tab-btn.active { background: var(--info); color: #fff; border-color: var(--info); }
 .subtab-count {
-  background: var(--surface-2);
-  color: var(--text-soft);
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  min-width: 20px;
-  text-align: center;
+  background: var(--surface-2); color: var(--text-soft);
+  padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+  min-width: 20px; text-align: center;
 }
-.drive-audit-tab-btn.active .subtab-count {
-  background: rgba(255,255,255,.25);
-  color: #fff;
-}
-
+.drive-audit-tab-btn.active .subtab-count { background: rgba(255,255,255,.25); color: #fff; }
 .audit-note {
-  font-size: 12px;
-  color: var(--text-soft);
-  padding: 8px 12px;
-  background: var(--info-soft);
-  border: 1px dashed var(--info);
-  border-radius: 8px;
-  margin-bottom: 10px;
-  line-height: 1.6;
+  font-size: 12px; color: var(--text-soft); padding: 8px 12px;
+  background: var(--info-soft); border: 1px dashed var(--info);
+  border-radius: 8px; margin-bottom: 10px; line-height: 1.6;
 }
-
 .audit-card {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px; margin-bottom: 10px;
 }
 .audit-card:last-child { margin-bottom: 0; }
-.audit-card.bypassed {
-  opacity: .75;
-  background: var(--surface-2);
-  border-style: dashed;
-}
-.audit-card.skipped-t2 {
-  opacity: .55;
-  background: var(--surface-2);
-  border-style: dashed;
-}
-.audit-card.has-suggestion {
-  border-color: #d4c4a0;
-  background: linear-gradient(135deg, #fff, #fffbf2);
-}
-.audit-card.pending-change {
-  border-color: var(--success);
-  background: linear-gradient(135deg, #fff, #f0f9f4);
-  box-shadow: 0 4px 12px rgba(76,175,125,.12);
-}
-.audit-card.duplicate-db {
-  border-color: var(--warn);
-  background: linear-gradient(135deg, #fff, #fff8e6);
-}
-.audit-card.editing {
-  border-color: var(--primary);
-  background: linear-gradient(135deg, #fff, #f1faf6);
-  box-shadow: 0 4px 12px rgba(45,122,104,.12);
-}
-.audit-card-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
+.audit-card.bypassed { opacity: .75; background: var(--surface-2); border-style: dashed; }
+.audit-card.skipped-t2 { opacity: .55; background: var(--surface-2); border-style: dashed; }
+.audit-card.has-suggestion { border-color: #d4c4a0; background: linear-gradient(135deg, #fff, #fffbf2); }
+.audit-card.pending-change { border-color: var(--success); background: linear-gradient(135deg, #fff, #f0f9f4); box-shadow: 0 4px 12px rgba(76,175,125,.12); }
+.audit-card.duplicate-db { border-color: var(--warn); background: linear-gradient(135deg, #fff, #fff8e6); }
+.audit-card.editing { border-color: var(--primary); background: linear-gradient(135deg, #fff, #f1faf6); box-shadow: 0 4px 12px rgba(45,122,104,.12); }
+.audit-card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
 .audit-card-num {
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: var(--info-soft);
-  color: var(--info);
-  font-size: 11px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--info-soft); color: var(--info);
+  font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.audit-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 5px;
-  white-space: nowrap;
-}
+.audit-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 .audit-badge.dup-db { background: var(--warn-soft); color: #a76b0f; }
 .audit-badge.similar { background: var(--info-soft); color: var(--info); }
 .audit-badge.pending { background: var(--success-soft); color: var(--success); }
 .audit-badge.exact { background: var(--danger-soft); color: #a94633; }
 .audit-badge.new-item { background: var(--info-soft); color: var(--info); }
 .audit-badge.editing-badge { background: var(--primary-soft); color: var(--primary-dark); }
-
-.audit-sentence {
-  font-family: "Georgia", serif;
-  font-size: 14.5px;
-  font-weight: 700;
-  direction: ltr;
-  text-align: left;
-  color: var(--text);
-  margin-bottom: 4px;
-  word-break: break-word;
-}
-.audit-arabic {
-  font-size: 13px;
-  color: var(--text-soft);
-  margin-bottom: 6px;
-  word-break: break-word;
-}
+.audit-sentence { font-family: "Georgia", serif; font-size: 14.5px; font-weight: 700; direction: ltr; text-align: left; color: var(--text); margin-bottom: 4px; word-break: break-word; }
+.audit-arabic { font-size: 13px; color: var(--text-soft); margin-bottom: 6px; word-break: break-word; }
 .audit-arabic.empty { font-style: italic; opacity: .6; }
-
-.audit-suggestion {
-  background: var(--info-soft);
-  border: 1px dashed var(--info);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  color: var(--text);
-  margin: 8px 0;
-  line-height: 1.55;
-}
-.audit-suggestion-label {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--info);
-  margin-bottom: 4px;
-}
-.audit-suggestion-text {
-  font-family: "Georgia", serif;
-  direction: ltr;
-  text-align: left;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--text);
-  margin-bottom: 3px;
-  word-break: break-word;
-}
-.audit-suggestion-score {
-  font-size: 10.5px;
-  color: var(--text-soft);
-  font-weight: 700;
-}
-
-.audit-pending-change {
-  background: var(--success-soft);
-  border: 1px dashed var(--success);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  margin: 8px 0;
-}
-.audit-pending-label {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--success);
-  margin-bottom: 4px;
-}
-.audit-pending-it {
-  font-family: "Georgia", serif;
-  direction: ltr;
-  text-align: left;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--text);
-  word-break: break-word;
-}
-
-.audit-stats-mini {
-  font-size: 11px;
-  color: var(--text-soft);
-  font-weight: 600;
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  background: var(--surface-2);
-  border-radius: 6px;
-}
-
-.audit-edit-label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-soft);
-  margin: 8px 0 4px;
-}
+.audit-suggestion { background: var(--info-soft); border: 1px dashed var(--info); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--text); margin: 8px 0; line-height: 1.55; }
+.audit-suggestion-label { font-size: 11px; font-weight: 800; color: var(--info); margin-bottom: 4px; }
+.audit-suggestion-text { font-family: "Georgia", serif; direction: ltr; text-align: left; font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 3px; word-break: break-word; }
+.audit-suggestion-score { font-size: 10.5px; color: var(--text-soft); font-weight: 700; }
+.audit-pending-change { background: var(--success-soft); border: 1px dashed var(--success); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin: 8px 0; }
+.audit-pending-label { font-size: 11px; font-weight: 800; color: var(--success); margin-bottom: 4px; }
+.audit-pending-it { font-family: "Georgia", serif; direction: ltr; text-align: left; font-weight: 700; font-size: 13px; color: var(--text); word-break: break-word; }
+.audit-stats-mini { font-size: 11px; color: var(--text-soft); font-weight: 600; margin-bottom: 8px; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; }
+.audit-edit-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-soft); margin: 8px 0 4px; }
 .audit-edit-input {
-  width: 100%;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--text);
-  outline: none;
-  resize: vertical;
+  width: 100%; padding: 8px 10px; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit;
+  font-size: 13px; color: var(--text); outline: none; resize: vertical;
   transition: border-color .15s ease;
 }
 .audit-edit-input:focus { border-color: var(--primary); }
 .audit-edit-input[dir="ltr"] { font-family: "Georgia", serif; }
-.audit-edit-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
+.audit-edit-actions { display: flex; gap: 6px; margin-top: 10px; }
 .audit-edit-actions .drive-action-btn { flex: 1; justify-content: center; }
 
 @media (max-width: 480px) {
-  .app-header { padding: 10px 12px; }
-  .brand h1 { font-size: 15px; }
+  .app-header { padding: 10px 10px; }
+  .brand h1 { font-size: 14.5px; }
   .brand .subtitle { font-size: 9px; }
   .btn-prompt { padding: 7px 9px; font-size: 11px; }
   .btn-prompt .btn-text-long { display: none; }
-  .results-grid, .preview-summary { grid-template-columns: 1fr 1fr; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .collision-compare { grid-template-columns: 1fr; }
   .preview-modal { max-height: 96vh; }
   .preview-modal-body { max-height: 50vh; }
   .tab-btn { font-size: 11.5px; padding: 9px 7px; gap: 3px; }
@@ -712,13 +817,39 @@ body { min-height: 100vh; }
 </head>
 <body>
 
-<div class="app">
+<!-- ============ Level Selector Gate ============ -->
+<div class="level-gate" id="levelGate">
+  <div class="level-gate-card">
+    <div class="gate-brand">
+      <span class="brand-dot"></span>
+      <h1>Imparo Ingester</h1>
+    </div>
+    <p class="gate-sub">اختر المستوى الذي تريد العمل عليه قبل المتابعة</p>
+    <div class="level-grid">
+      <button class="level-card a1" data-select-level="a1">
+        <span class="level-pill">A1</span>
+        <span class="level-name">المستوى A1</span>
+        <span class="level-proj">imparo-53eea</span>
+      </button>
+      <button class="level-card a2" data-select-level="a2">
+        <span class="level-pill">A2</span>
+        <span class="level-name">المستوى A2</span>
+        <span class="level-proj">a222-912ce</span>
+      </button>
+    </div>
+    <p class="gate-hint">يمكنك التبديل بين A1 و A2 في أي وقت من أعلى الصفحة</p>
+  </div>
+</div>
+
+<!-- ============ Main App ============ -->
+<div class="app" id="appRoot" hidden>
   <header class="app-header">
     <div class="brand">
       <span class="brand-dot"></span>
       <div>
         <h1>Imparo <span class="subtitle">INGESTER</span></h1>
       </div>
+      <button class="level-switch-btn is-a1" id="btnSwitchLevel" title="تغيير المستوى">A1 ⇄</button>
     </div>
     <div class="header-actions">
       <button class="btn-prompt sentences" id="btnCopyPrompt" title="برومبت الجمل">
@@ -735,16 +866,21 @@ body { min-height: 100vh; }
 
   <main class="app-main">
     <div class="status-bar">
-      <span class="sync-dot" id="syncDot"></span>
-      <span id="statusText">جارٍ الاتصال بقاعدة البيانات…</span>
+      <div class="status-bar-left">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="statusText">جارٍ الاتصال بقاعدة البيانات…</span>
+      </div>
+      <button class="status-change-level" id="btnStatusSwitchLevel">تغيير المستوى</button>
     </div>
 
     <div class="tab-nav">
       <button class="tab-btn active" data-tab="json">📥 JSON</button>
       <button class="tab-btn" data-tab="verbs">🔤 الأفعال</button>
       <button class="tab-btn" data-tab="drive">🔍 تدقيق Drive</button>
+      <button class="tab-btn" data-tab="audit">🧠 مدقق AI</button>
     </div>
 
+    <!-- ============ TAB 1: JSON ============ -->
     <div id="tab-json">
       <div class="card instructions">
         <h3>🎯 كيف يعمل؟</h3>
@@ -779,11 +915,12 @@ body { min-height: 100vh; }
       </div>
 
       <div class="card" id="historyCard" hidden>
-        <h3 class="section-title">📜 سجل آخر العمليات</h3>
+        <h3 class="section-title">📜 سجل آخر العمليات (<span id="historyLevelLabel">A1</span>)</h3>
         <div class="history-list" id="historyList"></div>
       </div>
     </div>
 
+    <!-- ============ TAB 2: VERBS ============ -->
     <div id="tab-verbs" hidden>
       <div class="card" style="background: linear-gradient(135deg, #fff, #faf6ff); border-color: #e0d5f5;">
         <h3 class="section-title" style="color: var(--purple);">🤖 إدخال أفعال من AI</h3>
@@ -851,6 +988,7 @@ body { min-height: 100vh; }
       </div>
     </div>
 
+    <!-- ============ TAB 3: DRIVE AUDIT ============ -->
     <div id="tab-drive" hidden>
       <div class="card" style="background: linear-gradient(135deg, #fff, #eef4ff); border-color: #c9d9f5;">
         <h3 class="section-title" style="color: var(--info);">📋 فحص وتدقيق جمل Drive</h3>
@@ -889,9 +1027,130 @@ body { min-height: 100vh; }
         </ul>
       </div>
     </div>
+    <!-- ============ TAB 4: AI DIFF AUDITOR ============ -->
+    <div id="tab-audit" hidden>
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <h3 class="section-title" style="color:#6d28d9; margin:0;">📊 إحصائيات مدقق AI</h3>
+          <button class="mini-btn" id="btnRefreshAuditStats">🔄 تحديث الإحصائيات</button>
+        </div>
+        <div class="audit-note-chip">
+          فحص مستقل تماماً عن موقع المراجعة (يستخدم حقل <code>ai_audited</code> ولا يغيّر <code>dict_checked</code> عند تعليم الدفعة). عند تعديل النص الإيطالي فقط يُعاد ضبط <code>dict_checked: false</code> ليحدّث موقع المراجعة الروابط.
+        </div>
+
+        <div class="audit-stats-grid">
+          <div class="audit-stat-box">
+            <div class="audit-stat-head">
+              <span>📅 الجمل</span>
+              <span id="statSentPct" style="color:#7c3aed;">0%</span>
+            </div>
+            <div class="audit-progress"><div class="audit-progress-fill" id="statSentBar" style="width:0%;"></div></div>
+            <div class="audit-stat-nums">
+              <span>مفحوصة: <strong id="statSentDone">—</strong></span>
+              <span>متبقية: <strong id="statSentLeft">—</strong></span>
+              <span>الكل: <strong id="statSentTotal">—</strong></span>
+            </div>
+          </div>
+
+          <div class="audit-stat-box">
+            <div class="audit-stat-head">
+              <span>📖 القاموس</span>
+              <span id="statDictPct" style="color:#4a6ee0;">0%</span>
+            </div>
+            <div class="audit-progress"><div class="audit-progress-fill dict" id="statDictBar" style="width:0%;"></div></div>
+            <div class="audit-stat-nums">
+              <span>مفحوصة: <strong id="statDictDone">—</strong></span>
+              <span>متبقية: <strong id="statDictLeft">—</strong></span>
+              <span>الكل: <strong id="statDictTotal">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="audit-queue-tabs">
+          <button class="audit-queue-tab active" data-qtab="unaudited">⏳ جمل لم تُفحص (<span id="qCountUnaudited">0</span>)</button>
+          <button class="audit-queue-tab" data-qtab="audited">✅ جمل تم فحصها (<span id="qCountAudited">0</span>)</button>
+        </div>
+        <input type="search" class="audit-queue-search" id="aiAuditQueueSearch" placeholder="ابحث داخل القائمة (إيطالي أو عربي)…" />
+        <div class="audit-queue-list" id="aiAuditQueueList">
+          <div style="text-align:center; padding:14px; font-size:12px; color:var(--text-soft);">اضغط «تحديث الإحصائيات» لعرض القائمة.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="color:#6d28d9;">1️⃣ تصدير دفعة للتدقيق</h3>
+        <div class="audit-controls">
+          <div>
+            <label for="aiAuditScope">نطاق البيانات</label>
+            <select id="aiAuditScope">
+              <option value="unaudited_sent">جمل لم تُفحص بـ AI (ai_audited: false)</option>
+              <option value="audited_sent">جمل تم فحصها سابقاً</option>
+              <option value="recent">أحدث الجمل المضافة</option>
+              <option value="all">كل الجمل</option>
+              <option value="unaudited_dict">كلمات قاموس لم تُفحص بـ AI</option>
+              <option value="audited_dict">كلمات قاموس تم فحصها سابقاً</option>
+              <option value="dict_only">كل مدخلات القاموس</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiAuditLimit">حجم الدفعة</label>
+            <input id="aiAuditLimit" type="number" min="5" max="100" value="25" />
+          </div>
+          <div>
+            <label for="aiAuditOffset">تخطّي أول (Offset)</label>
+            <input id="aiAuditOffset" type="number" min="0" step="5" value="0" />
+          </div>
+        </div>
+
+        <label class="audit-check-row" id="aiAuditIncludeDictWrap">
+          <input type="checkbox" id="aiAuditIncludeDict" checked />
+          <span>تضمين كلمات القاموس المرتبطة بنفس الدفعة لمراجعتها معاً</span>
+        </label>
+
+        <div class="btn-row" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ai-audit" id="btnGenAiAuditPrompt" style="flex:1.4;">📋 توليد ونسخ برومبت التدقيق</button>
+          <button class="btn btn-ghost" id="btnShowLastAuditPrompt" style="flex:1;" disabled>👁️ عرض آخر برومبت</button>
+        </div>
+
+        <div class="audit-export-meta" id="aiAuditExportMeta">لم يتم تصدير دفعة بعد في هذه الجلسة.</div>
+        <div id="aiAuditMarkCheckedWrap" style="margin-top:10px;" hidden>
+          <button class="drive-action-btn reactivate" id="btnMarkBatchChecked">✅ تعليم آخر دفعة كمفحوصة بـ AI (ai_audited: true)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="color:#6d28d9;">2️⃣ لصق رد الذكاء الاصطناعي ومراجعة الفروقات</h3>
+        <textarea id="aiAuditInput" class="json-input" placeholder='الصق هنا JSON التصحيحات: { "fixes": [ { "collection": "sentences", "id": "...", "field": "arabic", "old": "...", "new": "...", "reason": "..." } ] }' style="min-height:150px;" spellcheck="false"></textarea>
+        <div class="input-footer">
+          <span id="aiAuditStatus" class="input-status">بانتظار رد المدقق…</span>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" id="btnAiAuditClear">🗑️ مسح</button>
+          </div>
+        </div>
+        <button class="btn btn-ai-audit" id="btnAnalyzeAiAudit" disabled>🔎 عرض مقارنة قبل / بعد</button>
+
+        <div class="audit-undo-bar" id="aiAuditUndoBar" hidden>
+          <span id="aiAuditUndoText">توجد نسخة تراجع محفوظة لآخر دفعة تصحيح.</span>
+          <button class="drive-action-btn undo" id="btnAiAuditUndo">↩️ تراجع عن آخر دفعة</button>
+        </div>
+
+        <div id="aiAuditDiffContainer" hidden>
+          <div class="audit-toolbar">
+            <span id="aiAuditDiffSummary" style="font-size:12.5px; font-weight:800; color:var(--text);">0 تعديل</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="mini-btn" id="btnAiSelectAll">☑️ تحديد الصالح</button>
+              <button class="mini-btn" id="btnAiSelectNone">⬜ إلغاء التحديد</button>
+              <button class="btn btn-ai-audit" id="btnApplyAiAuditFixes" style="width:auto; padding:7px 14px; font-size:12.5px;" disabled>💾 تطبيق المحدد</button>
+            </div>
+          </div>
+          <div class="audit-diff-list" id="aiAuditDiffList"></div>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
+<!-- Preview Modal -->
 <div class="preview-overlay" id="previewOverlay">
   <div class="preview-modal">
     <div class="preview-modal-header">
@@ -918,6 +1177,7 @@ body { min-height: 100vh; }
   </div>
 </div>
 
+<!-- Drive Review Bank Modal -->
 <div class="preview-overlay" id="driveBankOverlay">
   <div class="preview-modal" style="max-width: 620px;">
     <div class="preview-modal-header">
@@ -932,6 +1192,7 @@ body { min-height: 100vh; }
   </div>
 </div>
 
+<!-- Prompt Modal -->
 <div class="prompt-overlay" id="promptOverlay">
   <div class="prompt-modal">
     <div class="prompt-modal-header">
@@ -948,6 +1209,7 @@ body { min-height: 100vh; }
   </div>
 </div>
 
+<!-- Verb Prompt Modal -->
 <div class="verb-prompt-overlay" id="verbPromptOverlay">
   <div class="verb-prompt-modal">
     <div class="verb-prompt-modal-header">
@@ -979,6 +1241,17 @@ body { min-height: 100vh; }
   </div>
 </div>
 
+<!-- Internal Confirm Modal -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-msg" id="confirmMsg">هل أنت متأكد؟</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirmNo">إلغاء</button>
+      <button class="btn btn-primary" id="confirmYes">تأكيد</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -988,27 +1261,50 @@ body { min-height: 100vh; }
 (function () {
   'use strict';
 
-  // ✅ [تعديل 1] — FirebaseConfig لمشروع صديقك
-  const FIREBASE_CONFIG = {
-    apiKey:            "AIzaSyAViYDMBtjyUz8OrqlYQ2JmLroYNacEsGw",
-    authDomain:        "a222-912ce.firebaseapp.com",
-    projectId:         "a222-912ce",
-    storageBucket:     "a222-912ce.firebasestorage.app",
-    messagingSenderId: "195818872560",
-    appId:             "1:195818872560:web:e6e490067246a47f1b6c35"
+  /* =========================================================
+     ⚙️ إعدادات المستويات — غيّر A1/A2 هنا عند الحاجة
+     ========================================================= */
+  const LEVELS = {
+    a1: {
+      id: 'a1',
+      label: 'A1',
+      userId: 'ahmed_imparo_53eea_x7k9m2p4q8w3_admin',
+      historyKey: 'imparo_ingester_history_v3',
+      driveBankKey: 'imparo_drive_review_bank_v1',
+      firebaseConfig: {
+        apiKey:            'AIzaSyA0Ca2fqu7Pw80sKhXVuqaz5h3UIaau_LQ',
+        authDomain:        'imparo-53eea.firebaseapp.com',
+        projectId:         'imparo-53eea',
+        storageBucket:     'imparo-53eea.firebasestorage.app',
+        messagingSenderId: '558351996816',
+        appId:             '1:558351996816:web:6698c08e636482e2908515'
+      }
+    },
+    a2: {
+      id: 'a2',
+      label: 'A2',
+      userId: 'ahmed_imparo_53eea_x7k9m2p4q8w3_admin',
+      historyKey: 'imparo_ingester_history_a222_v3',
+      driveBankKey: 'imparo_drive_review_bank_a222_v1',
+      firebaseConfig: {
+        apiKey:            'AIzaSyAViYDMBtjyUz8OrqlYQ2JmLroYNacEsGw',
+        authDomain:        'a222-912ce.firebaseapp.com',
+        projectId:         'a222-912ce',
+        storageBucket:     'a222-912ce.firebasestorage.app',
+        messagingSenderId: '195818872560',
+        appId:             '1:195818872560:web:e6e490067246a47f1b6c35'
+      }
+    }
   };
-  // ⚠️ USER_ID يبقى كما هو — قواعد صديقك تحمي هذا المسار بالضبط
-  const USER_ID = "ahmed_imparo_53eea_x7k9m2p4q8w3_admin";
+
   const BATCH_LIMIT = 500;
-  // ✅ [تعديل 2 و 3] — مفاتيح localStorage معزولة (a222) لتفادي التداخل مع نسختك
-  const HISTORY_KEY = 'imparo_ingester_history_a222_v3';
-  const DRIVE_BANK_KEY = 'imparo_drive_review_bank_a222_v1';
   const MEANING_SEPARATOR = ' • ';
   const VALID_TYPES = ['verb', 'preposition', 'article', 'word'];
   const PRONOUN_KEYS = ['io', 'tu', 'lui', 'noi', 'voi', 'loro'];
   const PRONOUN_INPUTS = ['Io', 'Tu', 'Lui', 'Noi', 'Voi', 'Loro'];
   const SIMILAR_THRESHOLD = 0.55;
   const SUGGEST_THRESHOLD = 0.4;
+  const ACCENT_SENSITIVE_BASE = new Set(['e', 'da', 'la', 'si', 'ne', 'se', 'te', 'di', 'li']);
 
   const AI_PROMPT = `أنا أتعلم اللغة الإيطالية. سأعطيك قائمة بالجمل الإيطالية التي دونتها أثناء المذاكرة.
 المطلوب منك بدقة عالية تحليلياً ولغوياً:
@@ -1031,7 +1327,7 @@ body { min-height: 100vh; }
 إليك الجمل:
 [ضع جملك الإيطالية هنا]`;
 
-  const DRIVE_PROMPT = `أنا أرسل لك ملفاً يحتوي على جمل إيطالية ومترجمة للعربية (الملف رقم 1). 
+  const DRIVE_PROMPT = `أنا أرسل لك ملفاً يحتوي على جمل إيطالية ومترجمة للعربية (الملف رقم 1).
 
 المطلوب منك بدقة متناهية:
 1. عدم تعديل أي كلمة أو حرف أو صياغة في الجمل إطلاقاً.
@@ -1078,7 +1374,9 @@ ${lines.join('\n')}
 [ضع أفعالك هنا]`;
   }
 
+  const dbCache = {};
   const state = {
+    level: null,       // current level config from LEVELS
     db: null,
     ready: false,
     processing: false,
@@ -1087,11 +1385,25 @@ ${lines.join('\n')}
     verbPromptOptions: { riflessivo: false, passato: false, futuro: false },
     modalPromptText: '',
     modalPromptTitle: '',
-    driveReviewBank: []
+    driveReviewBank: [],
+    confirmActive: false,
+    aiAuditLastPrompt: '',
+    aiAuditLastSentenceIds: [],
+    aiAuditLastDictIds: [],
+    aiAuditFixes: [],
+    aiAuditStatsSentences: [],
+    aiAuditQueueTab: 'unaudited'
   };
 
   const $ = sel => document.querySelector(sel);
   const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  function activeUid() { return state.level ? state.level.userId : ''; }
+  function activeHistoryKey() { return state.level ? state.level.historyKey : 'imparo_ingester_history_v3'; }
+  function activeBankKey() { return state.level ? state.level.driveBankKey : 'imparo_drive_review_bank_v1'; }
+  function activeAuditUndoKey() { return state.level ? ('imparo_ai_audit_undo_' + state.level.id) : 'imparo_ai_audit_undo_a1'; }
+  function activeLabel() { return state.level ? state.level.label : ''; }
+  function activeProjectId() { return state.level ? state.level.firebaseConfig.projectId : ''; }
 
   function toast(msg, type = 'info') {
     const el = $('#toast'); if (!el) return;
@@ -1100,6 +1412,31 @@ ${lines.join('\n')}
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => el.classList.remove('show'), 3000);
   }
+
+  function askConfirm(msg) {
+    if (state.confirmActive) return Promise.resolve(false);
+    state.confirmActive = true;
+    return new Promise(resolve => {
+      const ov = $('#confirmOverlay');
+      $('#confirmMsg').textContent = msg;
+      ov.classList.add('is-open');
+      const finish = (val) => {
+        ov.classList.remove('is-open');
+        $('#confirmYes').removeEventListener('click', onYes);
+        $('#confirmNo').removeEventListener('click', onNo);
+        ov.removeEventListener('click', onBackdrop);
+        state.confirmActive = false;
+        resolve(val);
+      };
+      const onYes = () => finish(true);
+      const onNo = () => finish(false);
+      const onBackdrop = (e) => { if (e.target === ov) finish(false); };
+      $('#confirmYes').addEventListener('click', onYes);
+      $('#confirmNo').addEventListener('click', onNo);
+      ov.addEventListener('click', onBackdrop);
+    });
+  }
+
   function setSync(s, t) {
     const d = $('#syncDot'); if (d) d.className = 'sync-dot ' + (s || '');
     if (t) $('#statusText').textContent = t;
@@ -1107,9 +1444,29 @@ ${lines.join('\n')}
   function setStatus(text, type = '') { const el = $('#inputStatus'); if (el) { el.textContent = text; el.className = 'input-status ' + type; } }
   function setVerbAiStatus(text, type = '') { const el = $('#verbAiStatus'); if (el) { el.textContent = text; el.className = 'input-status ' + type; } }
   function setDriveStatus(text, type = '') { const el = $('#driveStatus'); if (el) { el.textContent = text; el.className = 'input-status ' + type; } }
-  function normalizeKey(word) { return String(word || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}']/gu, '').trim(); }
+
+  /* ============ Key Helpers (Synced with Imparo v3.4) ============ */
+  function exactKey(word) {
+    return String(word || '').toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/[^\p{L}']/gu, '')
+      .trim();
+  }
+  function normalizeKey(word) {
+    return String(word || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/’/g, "'")
+      .replace(/[^\p{L}']/gu, '')
+      .trim();
+  }
+  function isAccentSensitiveForm(word) {
+    const ek = exactKey(word);
+    const nk = normalizeKey(word);
+    return ek !== nk && ACCENT_SENSITIVE_BASE.has(nk);
+  }
   function normalizeMeaning(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
   function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
   function mergeMeanings(oldM, newM) {
     oldM = String(oldM || '').trim(); newM = String(newM || '').trim();
     if (!oldM) return newM; if (!newM) return oldM;
@@ -1162,8 +1519,9 @@ ${lines.join('\n')}
     return jaccard * 0.35 + levSim * 0.65;
   }
 
-  function loadDriveReviewBank() { try { return JSON.parse(localStorage.getItem(DRIVE_BANK_KEY) || '[]'); } catch { return []; } }
-  function saveDriveReviewBankList(items) { try { localStorage.setItem(DRIVE_BANK_KEY, JSON.stringify(items.slice(0, 500))); } catch {} }
+  /* ============ Drive Review Bank (Per Level) ============ */
+  function loadDriveReviewBank() { try { return JSON.parse(localStorage.getItem(activeBankKey()) || '[]'); } catch { return []; } }
+  function saveDriveReviewBankList(items) { try { localStorage.setItem(activeBankKey(), JSON.stringify(items.slice(0, 500))); } catch {} }
   function updateDriveBankUI() { const el = $('#driveBankCount'); if (el) el.textContent = state.driveReviewBank.length; }
 
   function parseTenseSections(summary) {
@@ -1198,34 +1556,113 @@ ${lines.join('\n')}
     return newKeys;
   }
 
-  async function initFirebase() {
+  /* ============ Level Selection & Firebase Named Apps ============ */
+  function showLevelGate() {
+    $('#levelGate').hidden = false;
+    $('#appRoot').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  async function selectLevel(levelId) {
+    const cfg = LEVELS[levelId];
+    if (!cfg) return;
+
+    state.level = cfg;
+    state.ready = false;
+    state.pendingPreview = null;
+    state.verbs = [];
+    state.driveReviewBank = loadDriveReviewBank();
+
+    // Update header & UI labels
+    document.title = `Imparo Ingester — ${cfg.label}`;
+    const swBtn = $('#btnSwitchLevel');
+    swBtn.textContent = `${cfg.label} ⇄`;
+    swBtn.classList.toggle('is-a1', cfg.id === 'a1');
+    swBtn.classList.toggle('is-a2', cfg.id === 'a2');
+    $('#historyLevelLabel').textContent = cfg.label;
+    $('#resultsCard').hidden = true;
+    $('#previewUserBadge').textContent = `${cfg.label} · ${cfg.firebaseConfig.projectId}`;
+
+    // Reset inputs cleanly on switch
+    $('#jsonInput').value = '';
+    $('#verbAiInput').value = '';
+    $('#driveInput').value = '';
+    if ($('#aiAuditInput')) $('#aiAuditInput').value = '';
+    state.aiAuditLastPrompt = '';
+    state.aiAuditLastSentenceIds = [];
+    state.aiAuditLastDictIds = [];
+    state.aiAuditFixes = [];
+    state.aiAuditStatsSentences = [];
+    if ($('#aiAuditDiffContainer')) $('#aiAuditDiffContainer').hidden = true;
+    if ($('#aiAuditMarkCheckedWrap')) $('#aiAuditMarkCheckedWrap').hidden = true;
+    if ($('#btnShowLastAuditPrompt')) $('#btnShowLastAuditPrompt').disabled = true;
+    if ($('#aiAuditExportMeta')) $('#aiAuditExportMeta').textContent = 'لم يتم تصدير دفعة بعد لهذا المستوى.';
+    resetVerbForm();
+    updateAiAuditUndoUI();
+    updateDriveBankUI();
+    renderHistory();
+    renderVerbsList();
+    previewInput();
+    previewVerbAIInput();
+    previewDriveInput();
+
+    // Enter workspace
+    $('#levelGate').hidden = true;
+    $('#appRoot').hidden = false;
+
+    await initFirebaseForLevel(cfg);
+  }
+
+  async function initFirebaseForLevel(cfg) {
     try {
       if (!window.firebase) throw new Error('مكتبات Firebase غير محمّلة');
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      state.db = firebase.firestore();
-      await state.db.collection('users').doc(USER_ID).get();
+      setSync('syncing', `جارٍ الاتصال بمستوى ${cfg.label} (${cfg.firebaseConfig.projectId})…`);
+
+      if (!dbCache[cfg.id]) {
+        const appName = 'imparo_' + cfg.id;
+        let app;
+        try {
+          app = firebase.app(appName);
+        } catch (_) {
+          app = firebase.initializeApp(cfg.firebaseConfig, appName);
+        }
+        dbCache[cfg.id] = firebase.firestore(app);
+      }
+
+      state.db = dbCache[cfg.id];
+      await state.db.collection('users').doc(cfg.userId).get();
+
+      // Guard if user switched levels while awaiting
+      if (!state.level || state.level.id !== cfg.id) return;
+
       state.ready = true;
-      setSync('online', 'متصل — مشروع a222-912ce');
-      $('#previewUserBadge').textContent = USER_ID.slice(0, 20) + '…';
+      setSync('online', `متصل — ${cfg.label} (${cfg.firebaseConfig.projectId})`);
       await loadVerbs();
+      console.info(`[Imparo Ingester Unified] Ready: ${cfg.label} | Project: ${cfg.firebaseConfig.projectId}`);
     } catch (err) {
       console.error('[Ingester] init:', err);
-      setSync('offline', 'فشل الاتصال: ' + (err.message || err));
-      toast('فشل الاتصال بقاعدة البيانات', 'err');
+      if (state.level && state.level.id === cfg.id) {
+        setSync('offline', 'فشل الاتصال: ' + (err.message || err));
+        toast(`فشل الاتصال بمشروع ${cfg.label}`, 'err');
+      }
     }
   }
 
-  function verbsCol() { return state.db.collection('users').doc(USER_ID).collection('verbs'); }
+  /* ============ Verbs CRUD ============ */
+  function verbsCol() { return state.db.collection('users').doc(activeUid()).collection('verbs'); }
   async function loadVerbs() {
+    if (!state.ready) return;
+    const reqLevelId = state.level && state.level.id;
     try {
       const snap = await verbsCol().get();
+      if (!state.level || state.level.id !== reqLevelId) return;
       state.verbs = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
       renderVerbsList();
     } catch (err) { console.warn('[Verbs] load:', err); }
   }
   function buildFormsIndex(v) {
     const forms = new Set();
-    const add = (s) => { if (!s) return; const k = normalizeKey(s); if (k) forms.add(k); };
+    const add = (s) => { if (!s) return; const k = exactKey(s); if (k) forms.add(k); };
     const addReflexive = (s) => { if (!s) return; add(s); const parts = String(s).trim().split(/\s+/); add(parts[parts.length - 1]); };
     add(v.infinitive);
     if (v.present) Object.values(v.present).forEach(add);
@@ -1266,17 +1703,18 @@ ${lines.join('\n')}
   }
   async function deleteVerb(id) {
     const v = state.verbs.find(x => x.id === id); if (!v) return;
-    if (!confirm(`حذف الفعل "${v.infinitive}"؟`)) return;
+    if (!(await askConfirm(`حذف الفعل "${v.infinitive}" من ${activeLabel()}؟`))) return;
     try {
       setSync('syncing', 'جارٍ الحذف…');
       await verbsCol().doc(id).delete();
       state.verbs = state.verbs.filter(x => x.id !== id);
       renderVerbsList();
-      setSync('online', 'متصل — مشروع a222-912ce');
+      setSync('online', `متصل — ${activeLabel()} (${activeProjectId()})`);
       toast('تم الحذف', 'ok');
     } catch (err) { console.error(err); setSync('offline', 'فشل الحذف'); toast('فشل الحذف', 'err'); }
   }
   async function saveVerb() {
+    if (!state.ready) { toast('القاعدة غير جاهزة', 'err'); return; }
     const infinitive = $('#verbInfinitive').value.trim();
     const meaning = $('#verbMeaning').value.trim();
     if (!infinitive) { toast('أدخل المصدر', 'err'); return; }
@@ -1294,15 +1732,15 @@ ${lines.join('\n')}
     data.forms_index = buildFormsIndex(data);
     try {
       setSync('syncing', 'جارٍ الحفظ…');
-      const key = normalizeKey(infinitive);
+      const key = exactKey(infinitive);
       await verbsCol().doc(key).set(data, { merge: true });
       data.id = key;
       const idx = state.verbs.findIndex(x => x.id === key);
       if (idx >= 0) state.verbs[idx] = data; else state.verbs.push(data);
       renderVerbsList();
       resetVerbForm();
-      setSync('online', 'متصل — تم الحفظ');
-      toast(`✅ "${infinitive}" محفوظ`, 'ok');
+      setSync('online', `متصل — ${activeLabel()} (تم الحفظ)`);
+      toast(`✅ "${infinitive}" محفوظ في ${activeLabel()}`, 'ok');
     } catch (err) { console.error(err); setSync('offline', 'فشل الحفظ'); toast('فشل الحفظ', 'err'); }
   }
   function renderVerbsList() {
@@ -1332,8 +1770,9 @@ ${lines.join('\n')}
     wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteVerb(b.dataset.del)));
   }
 
+  /* ============ Parsing ============ */
   function stripCodeFences(text) {
-    return String(text).replace(/^\s*```json\s*/i, '').replace(/^\s*```\s*/i, '').replace(/\s*```\s*$/i, '').trim();
+    return String(text).replace(/^\s*```(?:json|JSON)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
   }
   function parseInput(raw) {
     const text = stripCodeFences(raw);
@@ -1375,11 +1814,12 @@ ${lines.join('\n')}
     const type = VALID_TYPES.includes(String(d.type || '').toLowerCase()) ? String(d.type).toLowerCase() : 'word';
     return { word, lemma: String(d.lemma || word).trim(), type, meaning: String(d.meaning || '').trim(), summary: String(d.summary || '').trim() };
   }
+  // Uses exactKey so accent-sensitive pairs (è vs e, dà vs da, là vs la, sì vs si) NEVER collide
   function buildDictMap(entries) {
     const map = new Map();
     entries.forEach(d => {
       const entry = validateDictEntry(d); if (!entry) return;
-      const key = normalizeKey(entry.word); if (!key) return;
+      const key = exactKey(entry.word); if (!key) return;
       if (map.has(key)) {
         const ex = map.get(key);
         ex.meaning = mergeMeanings(ex.meaning, entry.meaning);
@@ -1442,6 +1882,7 @@ ${lines.join('\n')}
     }
   }
 
+  /* ============ Drive Input ============ */
   function parseDriveInput(raw) {
     const text = stripCodeFences(raw);
     if (!text) throw new Error('الصق JSON أولاً');
@@ -1500,8 +1941,9 @@ ${lines.join('\n')}
   }
   function clearDriveInput() { $('#driveInput').value = ''; state.pendingPreview = null; previewDriveInput(); toast('تم المسح'); }
 
+  /* ============ Drive Audit Engine ============ */
   async function runDriveAudit(rawSentences) {
-    const sentSnap = await state.db.collection('users').doc(USER_ID).collection('sentences').get();
+    const sentSnap = await state.db.collection('users').doc(activeUid()).collection('sentences').get();
 
     const dbSentences = [];
     sentSnap.docs.forEach(doc => {
@@ -1612,7 +2054,7 @@ ${lines.join('\n')}
     state.pendingPreview = p;
     renderPreviewModal(p);
     openPreviewModal();
-    setSync('online', 'متصل — راجع تقرير التدقيق');
+    setSync('online', `متصل — ${activeLabel()} (راجع تقرير التدقيق)`);
   }
 
   function rebuildLists(p) {
@@ -1624,17 +2066,11 @@ ${lines.join('\n')}
     });
     p._bypassedList = p._dbSentences.filter(s => s._status === 'bypassed');
   }
+  function getVisibleActiveList(p) { return p._activeList.filter(s => s._status === 'active'); }
+  function getVisibleBypassedList(p) { return p._bypassedList.filter(s => s._status === 'bypassed'); }
+  function getVisibleText2List(p) { return p._text2Unmatched.filter(t => !t._deleted); }
 
-  function getVisibleActiveList(p) {
-    return p._activeList.filter(s => s._status === 'active');
-  }
-  function getVisibleBypassedList(p) {
-    return p._bypassedList.filter(s => s._status === 'bypassed');
-  }
-  function getVisibleText2List(p) {
-    return p._text2Unmatched.filter(t => !t._deleted);
-  }
-
+  /* ============ Preview Modal ============ */
   function openPreviewModal() { $('#previewOverlay').classList.add('is-open'); document.body.style.overflow = 'hidden'; }
   function closePreviewModal() { $('#previewOverlay').classList.remove('is-open'); document.body.style.overflow = ''; }
   function switchPreviewTab(name) {
@@ -1645,7 +2081,7 @@ ${lines.join('\n')}
   function renderPreviewModal(p) {
     if (p._source === 'drive-audit') { renderDriveAuditPreview(p); return; }
 
-    $('#previewModalTitle').innerHTML = `🔍 معاينة قبل الرفع <span class="user-badge" id="previewUserBadge">${escapeHtml(USER_ID.slice(0, 20) + '…')}</span>`;
+    $('#previewModalTitle').innerHTML = `🔍 معاينة قبل الرفع <span class="user-badge" id="previewUserBadge">${escapeHtml(activeLabel() + ' · ' + activeProjectId())}</span>`;
     $('#previewTabs').hidden = false;
 
     const collisions = p._collisions || [];
@@ -1753,7 +2189,7 @@ ${lines.join('\n')}
       return itCh || arCh;
     }).length;
 
-    $('#previewModalTitle').innerHTML = `🔍 تقرير الفحص والتدقيق <span class="user-badge" id="previewUserBadge">${escapeHtml(USER_ID.slice(0, 20) + '…')}</span>`;
+    $('#previewModalTitle').innerHTML = `🔍 تقرير الفحص والتدقيق <span class="user-badge" id="previewUserBadge">${escapeHtml(activeLabel() + ' · ' + activeProjectId())}</span>`;
 
     $('#previewSummary').innerHTML = `
       <div class="preview-stat success"><span class="stat-value">${activeCount}</span><span class="stat-label">✅ نشطة</span></div>
@@ -1808,17 +2244,12 @@ ${lines.join('\n')}
 
   function renderActiveList(p, wrap) {
     const list = getVisibleActiveList(p);
-    if (!list.length) {
-      wrap.innerHTML = '<div class="empty-state">لا توجد جمل نشطة</div>';
-      return;
-    }
+    if (!list.length) { wrap.innerHTML = '<div class="empty-state">لا توجد جمل نشطة</div>'; return; }
     const normalCount = list.filter(s => s._matchType !== 'similar' && !s._isDuplicateInDb && s._pendingItalian == null && s._pendingArabic == null).length;
     const markedCount = list.length - normalCount;
 
     wrap.innerHTML = `
-      <div class="audit-stats-mini">
-        📊 ${list.length} جملة نشطة — ${normalCount} عادية · ${markedCount} بها مطابقة/تكرار/تعديل
-      </div>
+      <div class="audit-stats-mini">📊 ${list.length} جملة نشطة — ${normalCount} عادية · ${markedCount} بها مطابقة/تكرار/تعديل</div>
       ${list.map((s, i) => renderActiveCard(s, i)).join('')}
     `;
     bindActiveActions(p);
@@ -1828,9 +2259,7 @@ ${lines.join('\n')}
     const isPendingIt = s._pendingItalian !== null && s._pendingItalian !== undefined;
     const isPendingAr = s._pendingArabic !== null && s._pendingArabic !== undefined;
     const isPending = isPendingIt || isPendingAr;
-    const isEditing = s._editMode === true;
-
-    if (isEditing) return renderEditCard(s, i, 'active');
+    if (s._editMode === true) return renderEditCard(s, i, 'active');
 
     const classes = ['audit-card'];
     if (isPending) classes.push('pending-change');
@@ -1850,23 +2279,18 @@ ${lines.join('\n')}
         </div>
         <div class="audit-sentence" dir="ltr">${escapeHtml(dispIt)}</div>
         <div class="audit-arabic ${dispAr ? '' : 'empty'}">${dispAr ? escapeHtml(dispAr) : 'بدون ترجمة'}</div>
-
         ${isPending ? `
           <div class="audit-pending-change">
             <div class="audit-pending-label">✨ التعديلات المعلّقة (ستُطبَّق عند الحفظ)</div>
             ${isPendingIt && s._pendingItalian !== s._originalItalian ? `<div class="audit-pending-it" dir="ltr">🇮🇹 ${escapeHtml(s._pendingItalian)}</div>` : ''}
             ${isPendingAr && s._pendingArabic !== s._originalArabic ? `<div style="font-size:12px;color:var(--text);margin-top:3px;">🇸🇦 ${escapeHtml(s._pendingArabic)}</div>` : ''}
-          </div>
-        ` : ''}
-
+          </div>` : ''}
         ${s._suggestedText2 && !isPending ? `
           <div class="audit-suggestion">
             <div class="audit-suggestion-label">🔀 جملة مشابهة في النص 2</div>
             <div class="audit-suggestion-text" dir="ltr">${escapeHtml(s._suggestedText2.italian)}</div>
             <div class="audit-suggestion-score">درجة التشابه: ${Math.round(s._suggestedText2.score * 100)}%</div>
-          </div>
-        ` : ''}
-
+          </div>` : ''}
         <div class="drive-actions">
           ${isPending
             ? `<button class="drive-action-btn undo" data-action="undo-pending" data-idx="${i}">↩️ تراجع</button>`
@@ -1877,8 +2301,7 @@ ${lines.join('\n')}
           <button class="drive-action-btn bypass" data-action="bypass" data-idx="${i}">⏸️ تجاوز</button>
           <button class="drive-action-btn delete" data-action="delete" data-idx="${i}">🗑️ حذف</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function renderEditCard(s, i, listType) {
@@ -1898,66 +2321,38 @@ ${lines.join('\n')}
           <button class="drive-action-btn save" data-action="save-edit" data-idx="${i}" data-list-type="${listType}">💾 حفظ</button>
           <button class="drive-action-btn cancel" data-action="cancel-edit" data-idx="${i}" data-list-type="${listType}">✖️ إلغاء</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function bindActiveActions(p) {
     $$('#driveAuditContent .audit-card .drive-action-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const idx = parseInt(btn.dataset.idx, 10);
         const action = btn.dataset.action;
         if (isNaN(idx)) return;
-
         if (action === 'save-edit' || action === 'cancel-edit') {
-          const listType = btn.dataset.listType;
-          const card = btn.closest('.audit-card');
-          handleEditAction(p, idx, action, listType, card);
+          handleEditAction(p, idx, action, btn.dataset.listType, btn.closest('.audit-card'));
           return;
         }
-
-        const s = getVisibleActiveList(p)[idx];
-        if (!s) return;
-
+        const s = getVisibleActiveList(p)[idx]; if (!s) return;
         switch (action) {
           case 'bypass':
-            s._status = 'bypassed';
-            s._pendingItalian = null;
-            s._pendingArabic = null;
-            s._editMode = false;
-            rebuildLists(p);
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('⏸️ تم التجاوز', 'ok');
+            s._status = 'bypassed'; s._pendingItalian = null; s._pendingArabic = null; s._editMode = false;
+            rebuildLists(p); renderDriveAuditBody(p); updateConfirmButton(); toast('⏸️ تم التجاوز', 'ok');
             break;
           case 'apply-suggestion':
-            if (s._suggestedText2) {
-              s._pendingItalian = s._suggestedText2.italian;
-              renderDriveAuditBody(p);
-              updateConfirmButton();
-              toast('🔀 تم تعليق تعديل الإيطالية (احتفظنا بالعربية)', 'ok');
-            }
+            if (s._suggestedText2) { s._pendingItalian = s._suggestedText2.italian; renderDriveAuditBody(p); updateConfirmButton(); toast('🔀 تم تعليق تعديل الإيطالية (احتفظنا بالعربية)', 'ok'); }
             break;
           case 'undo-pending':
-            s._pendingItalian = null;
-            s._pendingArabic = null;
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('↩️ تم التراجع', 'ok');
+            s._pendingItalian = null; s._pendingArabic = null; renderDriveAuditBody(p); updateConfirmButton(); toast('↩️ تم التراجع', 'ok');
             break;
           case 'edit':
-            p._dbSentences.forEach(x => { x._editMode = false; });
-            p._text2Unmatched.forEach(x => { x._editMode = false; });
-            s._editMode = true;
-            renderDriveAuditBody(p);
+            p._dbSentences.forEach(x => { x._editMode = false; }); p._text2Unmatched.forEach(x => { x._editMode = false; });
+            s._editMode = true; renderDriveAuditBody(p);
             break;
           case 'delete':
-            if (!confirm(`🗑️ حذف الجملة من القائمة الحالية؟\n\n"${s.italian.substring(0, 80)}"\n\n(لن تُحذف من Firebase — فقط من هذه الجلسة)`)) return;
-            s._status = 'deleted';
-            rebuildLists(p);
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('🗑️ تم الحذف من القائمة', 'ok');
+            if (!(await askConfirm(`🗑️ حذف الجملة من القائمة الحالية؟\n\n"${s.italian.substring(0, 80)}"\n\n(لن تُحذف من Firebase — فقط من هذه الجلسة)`))) return;
+            s._status = 'deleted'; rebuildLists(p); renderDriveAuditBody(p); updateConfirmButton(); toast('🗑️ تم الحذف من القائمة', 'ok');
             break;
         }
       });
@@ -1966,29 +2361,21 @@ ${lines.join('\n')}
 
   function renderText2List(p, wrap) {
     const list = getVisibleText2List(p);
-    if (!list.length) {
-      wrap.innerHTML = '<div class="empty-state">🎉 لا توجد جمل مرجعية متبقية</div>';
-      return;
-    }
+    if (!list.length) { wrap.innerHTML = '<div class="empty-state">🎉 لا توجد جمل مرجعية متبقية</div>'; return; }
     wrap.innerHTML = `
-      <div class="audit-note">
-        📋 ${list.length} جملة مرجعية. يمكنك تطبيقها على DB، أو تعديلها، أو حفظها، أو تجاوزها.
-      </div>
+      <div class="audit-note">📋 ${list.length} جملة مرجعية. يمكنك تطبيقها على DB، أو تعديلها، أو حفظها، أو تجاوزها.</div>
       ${list.map((t, i) => renderText2Card(p, t, i)).join('')}
     `;
     bindText2Actions(p);
   }
 
   function renderText2Card(p, t, i) {
-    const isEditing = t._editMode === true;
-    if (isEditing) return renderEditCard(t, i, 'text2');
-
+    if (t._editMode === true) return renderEditCard(t, i, 'text2');
     const hasSuggestion = !!t._suggestedDbId;
     const targetDb = hasSuggestion ? p._dbSentences.find(d => d.dbId === t._suggestedDbId) : null;
     const classes = ['audit-card'];
     if (t._skipped) classes.push('skipped-t2');
     else if (hasSuggestion) classes.push('has-suggestion');
-
     return `
       <div class="${classes.join(' ')}" data-text2-idx="${i}">
         <div class="audit-card-header">
@@ -1999,19 +2386,14 @@ ${lines.join('\n')}
         </div>
         <div class="audit-sentence" dir="ltr">${escapeHtml(t.italian)}</div>
         ${t.arabic ? `<div class="audit-arabic">${escapeHtml(t.arabic)}</div>` : '<div class="audit-arabic empty">بدون ترجمة</div>'}
-
         ${hasSuggestion && targetDb && !t._applied ? `
           <div class="audit-suggestion">
             <div class="audit-suggestion-label">🎯 أقرب جملة في DB (${Math.round(t._suggestedScore * 100)}%)</div>
             <div class="audit-suggestion-text" dir="ltr">${escapeHtml(targetDb.italian)}</div>
             <div class="audit-suggestion-score">🕌 ترجمتها الحالية: ${escapeHtml(targetDb.arabic || '—')}</div>
-          </div>
-        ` : ''}
-
+          </div>` : ''}
         <div class="drive-actions">
-          ${hasSuggestion && !t._applied && !t._skipped
-            ? `<button class="drive-action-btn replace" data-action="apply-text2" data-idx="${i}">🔀 تطبيق على DB</button>`
-            : ''}
+          ${hasSuggestion && !t._applied && !t._skipped ? `<button class="drive-action-btn replace" data-action="apply-text2" data-idx="${i}">🔀 تطبيق على DB</button>` : ''}
           <button class="drive-action-btn edit" data-action="edit-t2" data-idx="${i}">✏️ تعديل</button>
           ${!t._skipped
             ? `<button class="drive-action-btn bypass" data-action="skip-t2" data-idx="${i}">⏸️ تجاوز</button>`
@@ -2019,76 +2401,46 @@ ${lines.join('\n')}
           <button class="drive-action-btn save-later" data-action="save-t2" data-idx="${i}">📌 حفظ</button>
           <button class="drive-action-btn delete" data-action="delete-t2" data-idx="${i}">🗑️ حذف</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function bindText2Actions(p) {
     $$('#driveAuditContent .audit-card .drive-action-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const idx = parseInt(btn.dataset.idx, 10);
         const action = btn.dataset.action;
         if (isNaN(idx)) return;
-
         if (action === 'save-edit' || action === 'cancel-edit') {
-          const listType = btn.dataset.listType;
-          const card = btn.closest('.audit-card');
-          handleEditAction(p, idx, action, listType, card);
+          handleEditAction(p, idx, action, btn.dataset.listType, btn.closest('.audit-card'));
           return;
         }
-
-        const t = getVisibleText2List(p)[idx];
-        if (!t) return;
-
+        const t = getVisibleText2List(p)[idx]; if (!t) return;
         switch (action) {
-          case 'apply-text2':
+          case 'apply-text2': {
             if (!t._suggestedDbId) return;
-            const target = p._dbSentences.find(d => d.dbId === t._suggestedDbId);
-            if (!target) return;
-            target._pendingItalian = t.italian;
-            target._editMode = false;
-            target._suggestedText2 = null;
-            t._applied = true;
-            rebuildLists(p);
-            renderDriveAuditBody(p);
-            updateConfirmButton();
+            const target = p._dbSentences.find(d => d.dbId === t._suggestedDbId); if (!target) return;
+            target._pendingItalian = t.italian; target._editMode = false; target._suggestedText2 = null;
+            t._applied = true; rebuildLists(p); renderDriveAuditBody(p); updateConfirmButton();
             toast('🔀 تم تعليق تعديل الإيطالية في الجملة المستهدفة', 'ok');
             break;
+          }
           case 'edit-t2':
-            p._dbSentences.forEach(x => { x._editMode = false; });
-            p._text2Unmatched.forEach(x => { x._editMode = false; });
-            t._editMode = true;
-            renderDriveAuditBody(p);
+            p._dbSentences.forEach(x => { x._editMode = false; }); p._text2Unmatched.forEach(x => { x._editMode = false; });
+            t._editMode = true; renderDriveAuditBody(p);
             break;
           case 'skip-t2':
-            t._skipped = true;
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('⏸️ تم التجاوز', 'ok');
+            t._skipped = true; renderDriveAuditBody(p); updateConfirmButton(); toast('⏸️ تم التجاوز', 'ok');
             break;
           case 'unskip-t2':
-            t._skipped = false;
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('✅ تم التفعيل', 'ok');
+            t._skipped = false; renderDriveAuditBody(p); updateConfirmButton(); toast('✅ تم التفعيل', 'ok');
             break;
           case 'save-t2':
-            state.driveReviewBank.unshift({
-              italian: t.italian,
-              arabic: t.arabic || '',
-              saved_at: Date.now(),
-              source: 'drive-audit-text2'
-            });
-            saveDriveReviewBankList(state.driveReviewBank);
-            updateDriveBankUI();
-            toast('📌 تم الحفظ في البنك', 'ok');
+            state.driveReviewBank.unshift({ italian: t.italian, arabic: t.arabic || '', saved_at: Date.now(), source: 'drive-audit-text2' });
+            saveDriveReviewBankList(state.driveReviewBank); updateDriveBankUI(); toast('📌 تم الحفظ في البنك', 'ok');
             break;
           case 'delete-t2':
-            if (!confirm(`🗑️ حذف الجملة المرجعية من القائمة؟\n\n"${t.italian.substring(0, 80)}"`)) return;
-            t._deleted = true;
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('🗑️ تم الحذف', 'ok');
+            if (!(await askConfirm(`🗑️ حذف الجملة المرجعية من القائمة؟\n\n"${t.italian.substring(0, 80)}"`))) return;
+            t._deleted = true; renderDriveAuditBody(p); updateConfirmButton(); toast('🗑️ تم الحذف', 'ok');
             break;
         }
       });
@@ -2097,28 +2449,20 @@ ${lines.join('\n')}
 
   function renderBypassedList(p, wrap) {
     const list = getVisibleBypassedList(p);
-    if (!list.length) {
-      wrap.innerHTML = '<div class="empty-state">لا توجد جمل متجاوزة</div>';
-      return;
-    }
+    if (!list.length) { wrap.innerHTML = '<div class="empty-state">لا توجد جمل متجاوزة</div>'; return; }
     wrap.innerHTML = `
-      <div class="audit-note">
-        ⏸️ ${list.length} جملة لها تطابق إيطالي تام مع النص 2 — مستبعدة. يمكنك تعديلها، تفعيلها، استبدالها، أو حذفها.
-      </div>
+      <div class="audit-note">⏸️ ${list.length} جملة لها تطابق إيطالي تام مع النص 2 — مستبعدة. يمكنك تعديلها، تفعيلها، استبدالها، أو حذفها.</div>
       ${list.map((s, i) => renderBypassedCard(s, i)).join('')}
     `;
     bindBypassedActions(p);
   }
 
   function renderBypassedCard(s, i) {
-    const isEditing = s._editMode === true;
-    if (isEditing) return renderEditCard(s, i, 'bypassed');
-
+    if (s._editMode === true) return renderEditCard(s, i, 'bypassed');
     const isPendingIt = s._pendingItalian !== null && s._pendingItalian !== undefined;
     const isPendingAr = s._pendingArabic !== null && s._pendingArabic !== undefined;
     const dispIt = isPendingIt ? s._pendingItalian : s.italian;
     const dispAr = isPendingAr ? s._pendingArabic : s.arabic;
-
     return `
       <div class="audit-card bypassed" data-byp-idx="${i}">
         <div class="audit-card-header">
@@ -2129,15 +2473,12 @@ ${lines.join('\n')}
         </div>
         <div class="audit-sentence" dir="ltr">${escapeHtml(dispIt)}</div>
         <div class="audit-arabic ${dispAr ? '' : 'empty'}">${dispAr ? escapeHtml(dispAr) : 'بدون ترجمة'}</div>
-
         ${(isPendingIt || isPendingAr) ? `
           <div class="audit-pending-change">
             <div class="audit-pending-label">✨ التعديلات المعلّقة</div>
             ${isPendingIt && s._pendingItalian !== s._originalItalian ? `<div class="audit-pending-it" dir="ltr">🇮🇹 ${escapeHtml(s._pendingItalian)}</div>` : ''}
             ${isPendingAr && s._pendingArabic !== s._originalArabic ? `<div style="font-size:12px;margin-top:3px;">🇸🇦 ${escapeHtml(s._pendingArabic)}</div>` : ''}
-          </div>
-        ` : ''}
-
+          </div>` : ''}
         <div class="drive-actions">
           ${(isPendingIt || isPendingAr) ? `<button class="drive-action-btn undo" data-action="undo-byp" data-idx="${i}">↩️ تراجع</button>` : ''}
           ${s._suggestedText2 && !(isPendingIt || isPendingAr) ? `<button class="drive-action-btn replace" data-action="replace-byp" data-idx="${i}">🔀 استبدال</button>` : ''}
@@ -2145,65 +2486,38 @@ ${lines.join('\n')}
           <button class="drive-action-btn reactivate" data-action="activate-byp" data-idx="${i}">✅ تفعيل</button>
           <button class="drive-action-btn delete" data-action="delete-byp" data-idx="${i}">🗑️ حذف</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function bindBypassedActions(p) {
     $$('#driveAuditContent .audit-card .drive-action-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const idx = parseInt(btn.dataset.idx, 10);
         const action = btn.dataset.action;
         if (isNaN(idx)) return;
-
         if (action === 'save-edit' || action === 'cancel-edit') {
-          const listType = btn.dataset.listType;
-          const card = btn.closest('.audit-card');
-          handleEditAction(p, idx, action, listType, card);
+          handleEditAction(p, idx, action, btn.dataset.listType, btn.closest('.audit-card'));
           return;
         }
-
-        const s = getVisibleBypassedList(p)[idx];
-        if (!s) return;
-
+        const s = getVisibleBypassedList(p)[idx]; if (!s) return;
         switch (action) {
           case 'activate-byp':
-            s._status = 'active';
-            s._matchType = null;
-            s._suggestedText2 = null;
-            s._editMode = false;
-            rebuildLists(p);
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('✅ تم التفعيل', 'ok');
+            s._status = 'active'; s._matchType = null; s._suggestedText2 = null; s._editMode = false;
+            rebuildLists(p); renderDriveAuditBody(p); updateConfirmButton(); toast('✅ تم التفعيل', 'ok');
             break;
           case 'edit-byp':
             p._dbSentences.forEach(x => { x._editMode = false; });
-            s._editMode = true;
-            renderDriveAuditBody(p);
+            s._editMode = true; renderDriveAuditBody(p);
             break;
           case 'replace-byp':
-            if (s._suggestedText2) {
-              s._pendingItalian = s._suggestedText2.italian;
-              renderDriveAuditBody(p);
-              updateConfirmButton();
-              toast('🔀 تم تعليق التعديل', 'ok');
-            }
+            if (s._suggestedText2) { s._pendingItalian = s._suggestedText2.italian; renderDriveAuditBody(p); updateConfirmButton(); toast('🔀 تم تعليق التعديل', 'ok'); }
             break;
           case 'undo-byp':
-            s._pendingItalian = null;
-            s._pendingArabic = null;
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('↩️ تم التراجع', 'ok');
+            s._pendingItalian = null; s._pendingArabic = null; renderDriveAuditBody(p); updateConfirmButton(); toast('↩️ تم التراجع', 'ok');
             break;
           case 'delete-byp':
-            if (!confirm(`🗑️ حذف الجملة من القائمة؟\n\n"${s.italian.substring(0, 80)}"\n\n(لن تُحذف من Firebase)`)) return;
-            s._status = 'deleted';
-            rebuildLists(p);
-            renderDriveAuditBody(p);
-            updateConfirmButton();
-            toast('🗑️ تم الحذف', 'ok');
+            if (!(await askConfirm(`🗑️ حذف الجملة من القائمة؟\n\n"${s.italian.substring(0, 80)}"\n\n(لن تُحذف من Firebase)`))) return;
+            s._status = 'deleted'; rebuildLists(p); renderDriveAuditBody(p); updateConfirmButton(); toast('🗑️ تم الحذف', 'ok');
             break;
         }
       });
@@ -2215,32 +2529,16 @@ ${lines.join('\n')}
     if (listType === 'active') target = getVisibleActiveList(p)[idx];
     else if (listType === 'bypassed') target = getVisibleBypassedList(p)[idx];
     else if (listType === 'text2') target = getVisibleText2List(p)[idx];
-
     if (!target) return;
-
-    if (action === 'cancel-edit') {
-      target._editMode = false;
-      renderDriveAuditBody(p);
-      return;
-    }
-
-    const itEl = card.querySelector('[data-field="italian"]');
-    const arEl = card.querySelector('[data-field="arabic"]');
-    const newIt = String(itEl ? itEl.value : '').trim();
-    const newAr = String(arEl ? arEl.value : '').trim();
-
+    if (action === 'cancel-edit') { target._editMode = false; renderDriveAuditBody(p); return; }
+    const newIt = String(card.querySelector('[data-field="italian"]')?.value || '').trim();
+    const newAr = String(card.querySelector('[data-field="arabic"]')?.value || '').trim();
     if (!newIt) { toast('الجملة الإيطالية مطلوبة', 'err'); return; }
-
     if (listType === 'text2') {
-      target.italian = newIt;
-      target.arabic = newAr;
-      target._originalItalian = newIt;
-      target._originalArabic = newAr;
+      target.italian = newIt; target.arabic = newAr; target._originalItalian = newIt; target._originalArabic = newAr;
     } else {
-      if (newIt !== target._originalItalian) target._pendingItalian = newIt;
-      else target._pendingItalian = null;
-      if (newAr !== target._originalArabic) target._pendingArabic = newAr;
-      else target._pendingArabic = null;
+      target._pendingItalian = newIt !== target._originalItalian ? newIt : null;
+      target._pendingArabic = newAr !== target._originalArabic ? newAr : null;
     }
     target._editMode = false;
     renderDriveAuditBody(p);
@@ -2250,7 +2548,6 @@ ${lines.join('\n')}
 
   function renderCollisionCard(c, idx) {
     const newTenses = getNewTenseSections(c.existing.summary, c.incoming.summary);
-    const newMeaningDifferent = compareMeanings(c.existing.meaning, c.incoming.meaning).added;
     return `
       <div class="collision-card" data-collision-idx="${idx}">
         <div class="collision-header">
@@ -2280,8 +2577,7 @@ ${lines.join('\n')}
             ${newTenses.map(t => `<div style="margin-top: 3px;">• ${escapeHtml(t.text.substring(0, 100))}${t.text.length > 100 ? '…' : ''}</div>`).join('')}
           `}
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function bindCollisionEvents() {
@@ -2322,10 +2618,8 @@ ${lines.join('\n')}
   }
 
   function updateConfirmButton() {
-    const p = state.pendingPreview;
-    if (!p) return;
+    const p = state.pendingPreview; if (!p) return;
     const btn = $('#btnConfirmUpload');
-
     if (p._source === 'drive-audit') {
       const pendingCount = p._dbSentences.filter(s => {
         const itCh = s._pendingItalian !== null && s._pendingItalian !== undefined && s._pendingItalian !== s._originalItalian;
@@ -2334,23 +2628,17 @@ ${lines.join('\n')}
       }).length;
       btn.className = 'btn btn-info';
       btn.disabled = pendingCount === 0;
-      btn.innerHTML = pendingCount === 0
-        ? '💾 لا تعديلات لتطبيقها'
-        : `💾 تطبيق ${pendingCount} تعديل على السحابة`;
+      btn.innerHTML = pendingCount === 0 ? '💾 لا تعديلات لتطبيقها' : `💾 تطبيق ${pendingCount} تعديل على ${activeLabel()}`;
       return;
     }
-
     const collisions = p._collisions || [];
-    const isDrive = p._source === 'drive';
-    const driveActiveCount = isDrive
-      ? p._freshSentences.filter(s => (s._status || 'active') === 'active').length
-      : p.sentNew;
-    const total = driveActiveCount + p.dictNew + p.dictAdded + collisions.filter(c => c.action !== 'ignore').length;
+    const total = p.sentNew + p.dictNew + p.dictAdded + collisions.filter(c => c.action !== 'ignore').length;
     btn.className = 'btn btn-primary';
     btn.disabled = total === 0;
-    btn.innerHTML = total === 0 ? '🚫 لا يوجد جديد للرفع' : `🚀 رفع ${total} عملية`;
+    btn.innerHTML = total === 0 ? '🚫 لا يوجد جديد للرفع' : `🚀 رفع ${total} عملية إلى ${activeLabel()}`;
   }
 
+  /* ============ Analysis & Upload ============ */
   async function analyze() {
     if (state.processing) return;
     if (!state.ready) { toast('القاعدة غير جاهزة', 'err'); return; }
@@ -2396,8 +2684,8 @@ ${lines.join('\n')}
 
   async function runAnalysis(sentences, dictMap, source) {
     const [sentSnap, dictSnap] = await Promise.all([
-      state.db.collection('users').doc(USER_ID).collection('sentences').get(),
-      state.db.collection('users').doc(USER_ID).collection('dictionary').get()
+      state.db.collection('users').doc(activeUid()).collection('sentences').get(),
+      state.db.collection('users').doc(activeUid()).collection('dictionary').get()
     ]);
     const existingItalian = new Set();
     sentSnap.docs.forEach(doc => { const d = doc.data() || {}; const it = String(d.italian || '').trim().toLowerCase(); if (it) existingItalian.add(it); });
@@ -2408,24 +2696,35 @@ ${lines.join('\n')}
       else if (batchSeen.has(key)) dupSentences.push({ sentence: s, reason: 'مكررة في نفس الدفعة' });
       else { freshSentences.push(s); batchSeen.add(key); }
     });
+
     const existingDict = new Map();
     dictSnap.docs.forEach(doc => existingDict.set(doc.id, doc.data() || {}));
     const dictOps = [], dictSkipped = [], collisions = [];
     dictMap.forEach((entry, key) => {
-      const old = existingDict.get(key);
+      // Exact match first; only check stripped fallback if NOT accent-sensitive
+      let old = existingDict.get(key);
+      let targetKey = key;
+      if (!old && !isAccentSensitiveForm(entry.word)) {
+        const nk = normalizeKey(entry.word);
+        if (nk && nk !== key && existingDict.has(nk)) {
+          old = existingDict.get(nk);
+          targetKey = nk;
+        }
+      }
       if (!old) {
         dictOps.push({ key, kind: 'new', data: { word: entry.word, lemma: entry.lemma, type: entry.type, meaning: entry.meaning, summary: entry.summary, updated_at: Date.now() } });
         return;
       }
       if (entry.type === 'verb' && old.type === 'verb') {
-        collisions.push({ key, existing: { word: old.word || key, lemma: old.lemma || key, type: 'verb', meaning: String(old.meaning || '').trim(), summary: String(old.summary || '').trim() }, incoming: { word: entry.word, lemma: entry.lemma, type: 'verb', meaning: entry.meaning, summary: entry.summary }, action: 'merge-tenses' });
+        collisions.push({ key: targetKey, existing: { word: old.word || targetKey, lemma: old.lemma || targetKey, type: 'verb', meaning: String(old.meaning || '').trim(), summary: String(old.summary || '').trim() }, incoming: { word: entry.word, lemma: entry.lemma, type: 'verb', meaning: entry.meaning, summary: entry.summary }, action: 'merge-tenses' });
         return;
       }
       const oldM = String(old.meaning || '').trim();
       const cmp = compareMeanings(oldM, entry.meaning);
-      if (cmp.same) { dictSkipped.push({ word: entry.word, key, reason: 'نفس المعنى', oldMeaning: oldM }); return; }
-      dictOps.push({ key, kind: 'meaning-added', data: { word: entry.word || old.word || '', lemma: old.lemma || entry.lemma || entry.word, type: (old.type && old.type !== 'word') ? old.type : (entry.type || 'word'), meaning: cmp.merged, summary: old.summary || entry.summary || '', updated_at: Date.now() } });
+      if (cmp.same) { dictSkipped.push({ word: entry.word, key: targetKey, reason: 'نفس المعنى', oldMeaning: oldM }); return; }
+      dictOps.push({ key: targetKey, kind: 'meaning-added', data: { word: entry.word || old.word || '', lemma: old.lemma || entry.lemma || entry.word, type: (old.type && old.type !== 'word') ? old.type : (entry.type || 'word'), meaning: cmp.merged, summary: old.summary || entry.summary || '', updated_at: Date.now() } });
     });
+
     const p = {
       sentNew: freshSentences.length, sentDup: dupSentences.length,
       dictNew: dictOps.filter(o => o.kind === 'new').length,
@@ -2438,12 +2737,11 @@ ${lines.join('\n')}
     state.pendingPreview = p;
     renderPreviewModal(p);
     openPreviewModal();
-    setSync('online', 'متصل — راجع المعاينة');
+    setSync('online', `متصل — ${activeLabel()} (راجع المعاينة)`);
   }
 
   async function commitUpload() {
-    const p = state.pendingPreview;
-    if (!p) return;
+    const p = state.pendingPreview; if (!p) return;
     if (p._source === 'drive-audit') return commitDriveAudit(p);
     return commitStandard(p);
   }
@@ -2462,47 +2760,43 @@ ${lines.join('\n')}
     btn.classList.add('loading'); btn.disabled = true; btn.textContent = 'جارٍ التطبيق…';
     setSync('syncing', 'جارٍ تطبيق التعديلات…');
     const startedAt = Date.now();
-    let applied = 0;
-    let failed = 0;
+    let applied = 0, failed = 0;
 
     try {
-      const col = state.db.collection('users').doc(USER_ID).collection('sentences');
+      const col = state.db.collection('users').doc(activeUid()).collection('sentences');
       const now = Date.now();
-
       for (let i = 0; i < toApply.length; i += BATCH_LIMIT) {
         const chunk = toApply.slice(i, i + BATCH_LIMIT);
         try {
           const batch = state.db.batch();
           chunk.forEach(s => {
             const update = { updated_at: now };
-            if (s._pendingItalian !== null && s._pendingItalian !== undefined) update.italian = s._pendingItalian;
+            if (s._pendingItalian !== null && s._pendingItalian !== undefined) {
+              update.italian = s._pendingItalian;
+              update.dict_checked = false;
+            }
             if (s._pendingArabic !== null && s._pendingArabic !== undefined) update.arabic = s._pendingArabic;
             batch.update(col.doc(s.dbId), update);
           });
           await batch.commit();
           chunk.forEach(s => {
             if (s._pendingItalian !== null && s._pendingItalian !== undefined) {
-              s.italian = s._pendingItalian;
-              s._originalItalian = s._pendingItalian;
-              s._pendingItalian = null;
+              s.italian = s._pendingItalian; s._originalItalian = s._pendingItalian; s._pendingItalian = null;
             }
             if (s._pendingArabic !== null && s._pendingArabic !== undefined) {
-              s.arabic = s._pendingArabic;
-              s._originalArabic = s._pendingArabic;
-              s._pendingArabic = null;
+              s.arabic = s._pendingArabic; s._originalArabic = s._pendingArabic; s._pendingArabic = null;
             }
           });
           applied += chunk.length;
         } catch (err) { console.error('Batch apply error:', err); failed += chunk.length; }
       }
-
       const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
       if (failed === 0) {
-        toast(`✅ تم تطبيق ${applied} تعديل (${elapsed}s)`, 'ok');
-        setSync('online', 'متصل — تم التطبيق');
+        toast(`✅ تم تطبيق ${applied} تعديل في ${activeLabel()} (${elapsed}s)`, 'ok');
+        setSync('online', `متصل — ${activeLabel()} (تم التطبيق)`);
       } else {
         toast(`⚠️ ${applied} نجح · ${failed} فشل`, 'warn');
-        setSync('online', 'متصل — نجاح جزئي');
+        setSync('online', `متصل — ${activeLabel()} (نجاح جزئي)`);
       }
       addHistoryEntry({ timestamp: now, sentNew: 0, sentDup: 0, dictNew: 0, dictAdded: applied, dictSame: 0, failed, auditMode: true });
       rebuildLists(p);
@@ -2522,10 +2816,7 @@ ${lines.join('\n')}
     if (state.processing) return;
     const collisions = p._collisions || [];
     const activeCollisions = collisions.filter(c => c.action !== 'ignore');
-    const isDrive = p._source === 'drive';
-    const sentencesToUpload = isDrive
-      ? p._freshSentences.filter(s => (s._status || 'active') === 'active')
-      : p._freshSentences;
+    const sentencesToUpload = p._freshSentences;
     const total = sentencesToUpload.length + p.dictNew + p.dictAdded + activeCollisions.length;
     if (total === 0) { toast('لا يوجد جديد للرفع', 'warn'); return; }
 
@@ -2534,18 +2825,40 @@ ${lines.join('\n')}
     btn.classList.add('loading'); btn.disabled = true; btn.textContent = 'جارٍ الرفع…';
     setSync('syncing', 'جارٍ الرفع…');
     const startedAt = Date.now();
-    let failed = 0;
-    let collisionsApplied = 0;
+    let failed = 0, collisionsApplied = 0;
 
     try {
-      const userRef = state.db.collection('users').doc(USER_ID);
+      const userRef = state.db.collection('users').doc(activeUid());
       const sentencesCol = userRef.collection('sentences');
       const dictCol = userRef.collection('dictionary');
       const now = Date.now();
       const ops = [];
 
+      // Full Imparo v3.4 sentence schema
       sentencesToUpload.forEach(s => {
-        ops.push({ ref: sentencesCol.doc(), data: { italian: s.italian, arabic: s.arabic || '', next_review: now - 1, easy_streak: 0, medium_streak: 0, in_mistake_bank: false, is_frozen: false, created_at: now, last_reviewed: null }, merge: false });
+        ops.push({
+          ref: sentencesCol.doc(),
+          data: {
+            italian: s.italian,
+            arabic: s.arabic || '',
+            next_review: now - 1,
+            easy_streak: 0,
+            medium_streak: 0,
+            in_mistake_bank: false,
+            is_frozen: false,
+            in_rehab: false,
+            is_starred: false,
+            dict_checked: false,
+            ar_next_review: 0,
+            ar_easy_streak: 0,
+            ar_medium_streak: 0,
+            ar_in_mistake_bank: false,
+            ar_multiplied_this_cycle: false,
+            created_at: now,
+            last_reviewed: null
+          },
+          merge: false
+        });
       });
       p._dictOps.forEach(op => { ops.push({ ref: dictCol.doc(op.key), data: op.data, merge: true }); });
       activeCollisions.forEach(c => {
@@ -2589,15 +2902,14 @@ ${lines.join('\n')}
         const parts = [];
         if (sentencesToUpload.length) parts.push(`${sentencesToUpload.length} جملة`);
         if (p.dictNew + p.dictAdded) parts.push(`${p.dictNew + p.dictAdded} كلمة`);
-        toast(`✅ ${parts.join(' · ') || 'تم الرفع'}`, 'ok');
-        setSync('online', 'متصل — تم الرفع');
+        toast(`✅ ${parts.join(' · ') || 'تم الرفع'} → ${activeLabel()}`, 'ok');
+        setSync('online', `متصل — ${activeLabel()} (تم الرفع)`);
         if (p._source === 'verb-ai') { $('#verbAiInput').value = ''; previewVerbAIInput(); }
-        else if (p._source === 'drive') { $('#driveInput').value = ''; previewDriveInput(); }
         else { $('#jsonInput').value = ''; previewInput(); }
         state.pendingPreview = null;
       } else {
-        toast(`⚠️ نجاح جزئي`, 'warn');
-        setSync('online', 'متصل — نجاح جزئي');
+        toast('⚠️ نجاح جزئي', 'warn');
+        setSync('online', `متصل — ${activeLabel()} (نجاح جزئي)`);
       }
     } catch (err) {
       console.error(err); toast('خطأ: ' + (err.message || err), 'err');
@@ -2605,10 +2917,11 @@ ${lines.join('\n')}
     } finally {
       state.processing = false;
       btn.classList.remove('loading'); btn.disabled = false;
-      btn.innerHTML = '🚀 رفع إلى السحابة';
+      updateConfirmButton();
     }
   }
 
+  /* ============ Results / History ============ */
   function renderResults(r) {
     $('#resultsCard').hidden = false;
     $('#resultsGrid').innerHTML = `
@@ -2631,8 +2944,8 @@ ${lines.join('\n')}
     $('#resultsCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } }
-  function saveHistory(items) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 10))); } catch {} }
+  function loadHistory() { try { return JSON.parse(localStorage.getItem(activeHistoryKey()) || '[]'); } catch { return []; } }
+  function saveHistory(items) { try { localStorage.setItem(activeHistoryKey(), JSON.stringify(items.slice(0, 10))); } catch {} }
   function addHistoryEntry(entry) { const h = loadHistory(); h.unshift(entry); saveHistory(h); renderHistory(); }
   function renderHistory() {
     const h = loadHistory(); const card = $('#historyCard'); const wrap = $('#historyList');
@@ -2657,6 +2970,7 @@ ${lines.join('\n')}
     }).join('');
   }
 
+  /* ============ Drive Bank ============ */
   function renderDriveBankList() {
     const wrap = $('#driveBankList');
     const items = state.driveReviewBank;
@@ -2670,40 +2984,35 @@ ${lines.join('\n')}
           <div style="font-size: 10.5px; color: var(--text-soft); margin-top: 4px;">${new Date(it.saved_at).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
         </div>
         <button class="drive-action-btn undo" data-bank-del="${i}">🗑️</button>
-      </div>
-    `).join('');
+      </div>`).join('');
     wrap.querySelectorAll('[data-bank-del]').forEach(b => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const idx = parseInt(b.dataset.bankDel, 10);
-        if (!confirm('حذف؟')) return;
+        if (!(await askConfirm('حذف هذه الجملة من البنك؟'))) return;
         state.driveReviewBank.splice(idx, 1);
         saveDriveReviewBankList(state.driveReviewBank);
-        updateDriveBankUI();
-        renderDriveBankList();
-        toast('🗑️ تم الحذف', 'ok');
+        updateDriveBankUI(); renderDriveBankList(); toast('🗑️ تم الحذف', 'ok');
       });
     });
   }
   function openDriveBankModal() { renderDriveBankList(); $('#driveBankOverlay').classList.add('is-open'); document.body.style.overflow = 'hidden'; }
   function closeDriveBankModal() { $('#driveBankOverlay').classList.remove('is-open'); document.body.style.overflow = ''; }
-  function clearDriveBank() {
+  async function clearDriveBank() {
     if (!state.driveReviewBank.length) { toast('البنك فارغ', 'warn'); return; }
-    if (!confirm(`حذف ${state.driveReviewBank.length} جملة؟`)) return;
+    if (!(await askConfirm(`حذف ${state.driveReviewBank.length} جملة من بنك ${activeLabel()}؟`))) return;
     state.driveReviewBank = [];
     saveDriveReviewBankList(state.driveReviewBank);
-    updateDriveBankUI();
-    renderDriveBankList();
-    toast('🗑️ تم المسح', 'ok');
+    updateDriveBankUI(); renderDriveBankList(); toast('🗑️ تم المسح', 'ok');
   }
   function restoreDriveBankToEditor() {
     if (!state.driveReviewBank.length) { toast('البنك فارغ', 'warn'); return; }
     const sentences = state.driveReviewBank.map(it => ({ italian: it.italian, arabic: it.arabic || '' }));
     $('#driveInput').value = JSON.stringify({ sentences }, null, 2);
-    previewDriveInput();
-    closeDriveBankModal();
+    previewDriveInput(); closeDriveBankModal();
     toast(`📥 استعادة ${sentences.length} جملة`, 'ok');
   }
 
+  /* ============ Copy Prompts ============ */
   async function copyPromptText(text, btnEl, successMsg, modalTitle) {
     try {
       await navigator.clipboard.writeText(text);
@@ -2783,13 +3092,623 @@ ${lines.join('\n')}
   function clearInput() { $('#jsonInput').value = ''; state.pendingPreview = null; previewInput(); toast('تم المسح'); }
   function clearVerbAiInput() { $('#verbAiInput').value = ''; previewVerbAIInput(); toast('تم المسح'); }
 
+  /* ============ AI Diff-Only Independent Auditor ============ */
+  const AI_AUDIT_ALLOWED_FIELDS = {
+    sentences: ['italian', 'arabic'],
+    dictionary: ['word', 'lemma', 'type', 'meaning', 'summary']
+  };
+
+  function setAiAuditStatus(text, type = '') {
+    const el = $('#aiAuditStatus');
+    if (el) { el.textContent = text; el.className = 'input-status ' + type; }
+  }
+
+  function loadAuditUndo() {
+    try { return JSON.parse(localStorage.getItem(activeAuditUndoKey()) || 'null'); } catch { return null; }
+  }
+  function saveAuditUndo(obj) {
+    try {
+      if (!obj) localStorage.removeItem(activeAuditUndoKey());
+      else localStorage.setItem(activeAuditUndoKey(), JSON.stringify(obj));
+    } catch {}
+  }
+  function updateAiAuditUndoUI() {
+    const bar = $('#aiAuditUndoBar');
+    const txt = $('#aiAuditUndoText');
+    if (!bar || !txt) return;
+    const snap = loadAuditUndo();
+    if (!snap || !Array.isArray(snap.items) || !snap.items.length) {
+      bar.hidden = true;
+      return;
+    }
+    const dt = new Date(snap.timestamp || Date.now()).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+    txt.textContent = `نسخة تراجع محفوظة: ${snap.items.length} تعديل (${dt}) في ${activeLabel()}`;
+    bar.hidden = false;
+  }
+
+  function extractCandidateTokens(text) {
+    const cleaned = String(text || '').toLowerCase().replace(/’/g, "'").replace(/[.,!?;:"()\[\]{}«»—–\-]/g, ' ');
+    const raw = cleaned.split(/\s+/).filter(Boolean);
+    const out = new Set();
+    for (const w of raw) {
+      out.add(exactKey(w));
+      if (w.includes("'")) {
+        const parts = w.split("'");
+        const last = parts[parts.length - 1];
+        if (last) out.add(exactKey(last));
+      }
+    }
+    return out;
+  }
+
+  async function refreshAiAuditStats(silent = false) {
+    if (!state.ready || !state.db) { if (!silent) toast('انتظر الاتصال بقاعدة البيانات', 'warn'); return; }
+    const btn = $('#btnRefreshAuditStats');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحساب…'; }
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const [sSnap, dSnap] = await Promise.all([
+        userRef.collection('sentences').get(),
+        userRef.collection('dictionary').get()
+      ]);
+
+      const sentences = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      sentences.sort((a, b) => (b.ai_audited_at || b.created_at || 0) - (a.ai_audited_at || a.created_at || 0));
+      state.aiAuditStatsSentences = sentences;
+
+      const sTotal = sentences.length;
+      const sDone = sentences.filter(s => s.ai_audited === true).length;
+      const sLeft = sTotal - sDone;
+      const sPct = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
+
+      const dDocs = dSnap.docs.map(d => d.data());
+      const dTotal = dDocs.length;
+      const dDone = dDocs.filter(d => d.ai_audited === true).length;
+      const dLeft = dTotal - dDone;
+      const dPct = dTotal ? Math.round((dDone / dTotal) * 100) : 0;
+
+      $('#statSentDone').textContent = sDone;
+      $('#statSentLeft').textContent = sLeft;
+      $('#statSentTotal').textContent = sTotal;
+      $('#statSentPct').textContent = sPct + '%';
+      $('#statSentBar').style.width = sPct + '%';
+
+      $('#statDictDone').textContent = dDone;
+      $('#statDictLeft').textContent = dLeft;
+      $('#statDictTotal').textContent = dTotal;
+      $('#statDictPct').textContent = dPct + '%';
+      $('#statDictBar').style.width = dPct + '%';
+
+      $('#qCountUnaudited').textContent = sLeft;
+      $('#qCountAudited').textContent = sDone;
+
+      renderAiAuditQueueList();
+      if (!silent) toast('✅ تم تحديث إحصائيات المدقق', 'ok');
+    } catch (err) {
+      console.error('refreshAiAuditStats error:', err);
+      if (!silent) toast('فشل تحميل الإحصائيات: ' + (err.message || err), 'err');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث الإحصائيات'; }
+    }
+  }
+
+  function renderAiAuditQueueList() {
+    const wrap = $('#aiAuditQueueList');
+    if (!wrap) return;
+    const isAuditedTab = state.aiAuditQueueTab === 'audited';
+    const q = ($('#aiAuditQueueSearch')?.value || '').trim().toLowerCase();
+    let items = (state.aiAuditStatsSentences || []).filter(s =>
+      isAuditedTab ? s.ai_audited === true : s.ai_audited !== true
+    );
+    if (q) {
+      items = items.filter(s =>
+        String(s.italian || '').toLowerCase().includes(q) ||
+        String(s.arabic || '').toLowerCase().includes(q)
+      );
+    }
+    if (!items.length) {
+      wrap.innerHTML = `<div style="text-align:center; padding:14px; font-size:12px; color:var(--text-soft);">${isAuditedTab ? 'لا توجد جمل مفحوصة بعد.' : 'لا توجد جمل متبقية — أحسنت!'}</div>`;
+      return;
+    }
+    const display = items.slice(0, 60);
+    wrap.innerHTML = display.map(s => {
+      const dt = s.ai_audited_at ? new Date(s.ai_audited_at).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }) : '';
+      return `<div class="audit-queue-item">
+        <div class="audit-queue-text">
+          <div class="audit-queue-it">${escapeHtml(s.italian || '')}</div>
+          <div class="audit-queue-ar">${escapeHtml(s.arabic || '')}</div>
+          ${isAuditedTab && dt ? `<div class="audit-queue-date">فُحصت في ${dt}</div>` : ''}
+        </div>
+        ${isAuditedTab
+          ? `<button class="mini-btn" data-toggle-audit="${escapeHtml(s.id)}" data-target-val="false" title="إعادة لطابور الفحص">↩️ إعادة</button>`
+          : `<button class="mini-btn" data-toggle-audit="${escapeHtml(s.id)}" data-target-val="true" title="تعليم كمفحوصة">✅ تم</button>`}
+      </div>`;
+    }).join('') + (items.length > 60 ? `<div style="text-align:center; font-size:11px; color:var(--text-soft); padding:6px;">يُعرض أول 60 من ${items.length} جملة — استخدم البحث للتصفية.</div>` : '');
+
+    $$('[data-toggle-audit]').forEach(btn => {
+      btn.addEventListener('click', () => toggleSentenceAiAudited(btn.dataset.toggleAudit, btn.dataset.targetVal === 'true'));
+    });
+  }
+
+  async function toggleSentenceAiAudited(id, val) {
+    if (!state.ready || !state.db || !id) return;
+    try {
+      const now = Date.now();
+      await state.db.collection('users').doc(activeUid()).collection('sentences').doc(id).update({
+        ai_audited: val,
+        ai_audited_at: val ? now : null
+      });
+      toast(val ? '✅ تم تعليم الجملة كمفحوصة' : '↩️ أُعيدت الجملة لطابور الفحص', 'ok');
+      refreshAiAuditStats(true);
+    } catch (err) {
+      console.error(err);
+      toast('فشل التحديث: ' + (err.message || err), 'err');
+    }
+  }
+
+  function buildAiAuditPrompt(payload) {
+    const levelName = activeLabel() || 'Italian';
+    return `أنت مدقق لغوي إيطالي-عربي صارم ومستقل لمستوى ${levelName}.
+مهمتك: راجع البيانات التالية لاكتشاف الأخطاء الحقيقية فقط (إملاء إيطالي، علامات الحركات è/dà/là/sì، نحو/تصريف، ترجمة عربية خاطئة أو غير طبيعية، أو معنى/نوع/lemma/summary غير دقيق في القاموس).
+
+قواعد صارمة جداً:
+1. لا تُعِد العناصر الصحيحة أبداً.
+2. لا تقترح تغييرات أسلوبية تجميلية إذا كان النص صحيحاً ومفهوماً.
+3. أرجع JSON فقط بدون أي شرح أو نص خارج JSON.
+4. احتفظ بقيمة "collection" و "id" حرفياً كما هي في البيانات المرسلة.
+5. الحقول المسموح تعديلها فقط:
+   - sentences: "italian" أو "arabic"
+   - dictionary: "word" أو "lemma" أو "type" (verb|preposition|article|word) أو "meaning" أو "summary"
+6. إذا لم تجد أي خطأ حقيقي في الدفعة، أرجع: { "fixes": [] }
+
+صيغة الإرجاع المطلوبة:
+{
+  "fixes": [
+    {
+      "collection": "sentences",
+      "id": "DOC_ID",
+      "field": "arabic",
+      "old": "القيمة الحالية",
+      "new": "القيمة المصححة",
+      "reason": "سبب التصحيح باختصار"
+    }
+  ]
+}
+
+البيانات المطلوب تدقيقها:
+${JSON.stringify(payload, null, 2)}`;
+  }
+
+  async function generateAiAuditBatch() {
+    if (!state.ready || !state.db) { toast('اختر مستوى أولاً وانتظر الاتصال', 'warn'); return; }
+    const scope = $('#aiAuditScope').value;
+    const limit = Math.max(5, Math.min(100, parseInt($('#aiAuditLimit').value, 10) || 25));
+    const offset = Math.max(0, parseInt($('#aiAuditOffset').value, 10) || 0);
+    const isDictScope = scope === 'dict_only' || scope === 'unaudited_dict' || scope === 'audited_dict';
+    const includeDict = !isDictScope && $('#aiAuditIncludeDict').checked;
+    const btn = $('#btnGenAiAuditPrompt');
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = 'جارٍ تجهيز الدفعة…';
+    setSync('syncing', 'جارٍ قراءة دفعة التدقيق…');
+
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const payload = {};
+      let sentenceIds = [];
+      let dictIds = [];
+      let totalFound = 0;
+
+      if (isDictScope) {
+        const snap = await userRef.collection('dictionary').get();
+        let docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (scope === 'unaudited_dict') docs = docs.filter(d => d.ai_audited !== true);
+        if (scope === 'audited_dict') docs = docs.filter(d => d.ai_audited === true);
+        docs.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+        totalFound = docs.length;
+        const slice = docs.slice(offset, offset + limit);
+        if (!slice.length) {
+          toast(scope === 'unaudited_dict' ? 'رائع! لا توجد كلمات قاموس متبقية' : 'لا توجد مدخلات قاموس في هذا النطاق', 'ok');
+          return;
+        }
+        dictIds = slice.map(d => d.id);
+        payload.dictionary = slice.map(d => ({
+          id: d.id,
+          word: d.word || '',
+          lemma: d.lemma || '',
+          type: d.type || 'word',
+          meaning: d.meaning || '',
+          ...(d.summary ? { summary: d.summary } : {})
+        }));
+      } else {
+        const snap = await userRef.collection('sentences').get();
+        let docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (scope === 'unaudited_sent') docs = docs.filter(s => s.ai_audited !== true);
+        if (scope === 'audited_sent') docs = docs.filter(s => s.ai_audited === true);
+        if (scope === 'recent') docs.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        else docs.sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+
+        totalFound = docs.length;
+        const slice = docs.slice(offset, offset + limit);
+        if (!slice.length) {
+          toast(scope === 'unaudited_sent' ? 'رائع! لا توجد جمل متبقية غير مفحوصة بـ AI' : 'لا توجد جمل في هذا النطاق', 'ok');
+          return;
+        }
+        sentenceIds = slice.map(s => s.id);
+        payload.sentences = slice.map(s => ({
+          id: s.id,
+          italian: s.italian || '',
+          arabic: s.arabic || ''
+        }));
+
+        if (includeDict) {
+          const tokenSet = new Set();
+          slice.forEach(s => extractCandidateTokens(s.italian).forEach(t => tokenSet.add(t)));
+          const dSnap = await userRef.collection('dictionary').get();
+          const matchedDict = [];
+          dSnap.forEach(doc => {
+            if (tokenSet.has(doc.id)) {
+              const d = doc.data();
+              dictIds.push(doc.id);
+              matchedDict.push({
+                id: doc.id,
+                word: d.word || '',
+                lemma: d.lemma || '',
+                type: d.type || 'word',
+                meaning: d.meaning || '',
+                ...(d.summary ? { summary: d.summary } : {})
+              });
+            }
+          });
+          if (matchedDict.length) payload.dictionary = matchedDict;
+        }
+      }
+
+      const promptText = buildAiAuditPrompt(payload);
+      state.aiAuditLastPrompt = promptText;
+      state.aiAuditLastSentenceIds = sentenceIds;
+      state.aiAuditLastDictIds = dictIds;
+      $('#btnShowLastAuditPrompt').disabled = false;
+
+      const sCount = (payload.sentences || []).length;
+      const dCount = (payload.dictionary || []).length;
+      $('#aiAuditExportMeta').innerHTML = `تم تجهيز <strong>${sCount}</strong> جملة و<strong>${dCount}</strong> كلمة من أصل <strong>${totalFound}</strong> (Offset: ${offset}) — المستوى: <strong>${activeLabel()}</strong>.`;
+      $('#aiAuditMarkCheckedWrap').hidden = (sentenceIds.length === 0 && dictIds.length === 0);
+
+      setSync('online', `متصل — ${activeLabel()}`);
+      await copyPromptText(promptText, btn, `✅ تم نسخ برومبت التدقيق (${sCount} جملة · ${dCount} كلمة)`, '🧠 برومبت التدقيق المستقل');
+    } catch (err) {
+      console.error('generateAiAuditBatch error:', err);
+      toast('فشل تجهيز الدفعة: ' + (err.message || err), 'err');
+      setSync('offline', 'فشل القراءة');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  async function markLastAuditBatchChecked() {
+    const sIds = state.aiAuditLastSentenceIds || [];
+    const dIds = state.aiAuditLastDictIds || [];
+    if (!sIds.length && !dIds.length) { toast('لا توجد عناصر في آخر دفعة', 'warn'); return; }
+    if (!(await askConfirm(`تعليم ${sIds.length} جملة و${dIds.length} كلمة قاموس في ${activeLabel()} كمفحوصة بـ AI (ai_audited: true)؟\nلن يتم تعديل dict_checked الخاص بموقع المراجعة.`))) return;
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const now = Date.now();
+      const ops = [];
+      sIds.forEach(id => ops.push({ col: 'sentences', id }));
+      dIds.forEach(id => ops.push({ col: 'dictionary', id }));
+      for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+        const chunk = ops.slice(i, i + BATCH_LIMIT);
+        const batch = state.db.batch();
+        chunk.forEach(op => batch.update(userRef.collection(op.col).doc(op.id), { ai_audited: true, ai_audited_at: now }));
+        await batch.commit();
+      }
+      toast(`✅ تم تعليم ${sIds.length} جملة و${dIds.length} كلمة كمفحوصة بـ AI`, 'ok');
+      $('#aiAuditMarkCheckedWrap').hidden = true;
+      refreshAiAuditStats(true);
+    } catch (err) {
+      console.error(err);
+      toast('فشل التحديث: ' + (err.message || err), 'err');
+    }
+  }
+
+  function parseAiJsonFlexible(raw) {
+    let cleaned = stripCodeFences(raw).trim();
+    // 1) Try direct parse first (never alter valid JSON)
+    try { return JSON.parse(cleaned); } catch {}
+    // 2) Undo Markdown-escaped punctuation (e.g. \[ \] \{ \} \_) copied from AI chats
+    let repaired = cleaned
+      .replace(/\\([\[\]{}_*])/g, '$1')
+      .replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(repaired); } catch {}
+    // 3) Extract outermost JSON object or array if surrounded by extra text
+    const firstObj = repaired.indexOf('{');
+    const lastObj = repaired.lastIndexOf('}');
+    const firstArr = repaired.indexOf('[');
+    const lastArr = repaired.lastIndexOf(']');
+    if (firstObj !== -1 && lastObj > firstObj) {
+      try { return JSON.parse(repaired.slice(firstObj, lastObj + 1)); } catch {}
+    }
+    if (firstArr !== -1 && lastArr > firstArr) {
+      try { return JSON.parse(repaired.slice(firstArr, lastArr + 1)); } catch {}
+    }
+    throw new Error('JSON غير صالح — تأكد من لصق رد الذكاء الاصطناعي كاملاً');
+  }
+
+  function parseAiAuditResponse(raw) {
+    const data = parseAiJsonFlexible(raw);
+    const arr = Array.isArray(data) ? data : (Array.isArray(data && data.fixes) ? data.fixes : null);
+    if (!arr) throw new Error('يجب أن يحتوي الرد على مصفوفة "fixes"');
+    const normalized = [];
+    for (const item of arr) {
+      if (!item || typeof item !== 'object') continue;
+      const collection = String(item.collection || '').trim().toLowerCase();
+      const id = String(item.id || '').trim();
+      const field = String(item.field || '').trim();
+      if (!AI_AUDIT_ALLOWED_FIELDS[collection]) continue;
+      if (!AI_AUDIT_ALLOWED_FIELDS[collection].includes(field)) continue;
+      if (!id) continue;
+      normalized.push({
+        collection,
+        id,
+        field,
+        aiOld: item.old !== undefined && item.old !== null ? String(item.old) : '',
+        newValue: item.new !== undefined && item.new !== null ? String(item.new).trim() : '',
+        reason: String(item.reason || '').trim()
+      });
+    }
+    return normalized;
+  }
+
+  function previewAiAuditInput() {
+    const text = $('#aiAuditInput').value.trim();
+    const btn = $('#btnAnalyzeAiAudit');
+    const ta = $('#aiAuditInput');
+    if (!text) {
+      setAiAuditStatus('بانتظار رد المدقق…');
+      btn.disabled = true;
+      ta.classList.remove('valid', 'invalid');
+      return;
+    }
+    try {
+      const fixes = parseAiAuditResponse(text);
+      if (fixes.length === 0) {
+        setAiAuditStatus('✅ لا توجد أخطاء مقترحة (fixes فارغة)', 'ok');
+        btn.disabled = true;
+        ta.classList.add('valid'); ta.classList.remove('invalid');
+      } else {
+        setAiAuditStatus(`جاهز للمقارنة: ${fixes.length} تعديل مقترح`, 'ok');
+        btn.disabled = false;
+        ta.classList.add('valid'); ta.classList.remove('invalid');
+      }
+    } catch (e) {
+      setAiAuditStatus('⚠️ ' + e.message, 'err');
+      btn.disabled = true;
+      ta.classList.add('invalid'); ta.classList.remove('valid');
+    }
+  }
+
+  async function analyzeAiAuditResponse() {
+    if (!state.ready || !state.db) { toast('انتظر الاتصال بقاعدة البيانات', 'warn'); return; }
+    let rawFixes;
+    try { rawFixes = parseAiAuditResponse($('#aiAuditInput').value.trim()); }
+    catch (e) { toast(e.message, 'err'); return; }
+    if (!rawFixes.length) { toast('لا توجد تعديلات مقترحة', 'ok'); return; }
+
+    const btn = $('#btnAnalyzeAiAudit');
+    btn.disabled = true; btn.textContent = 'جارٍ المطابقة مع القاعدة…';
+    setSync('syncing', 'جارٍ التحقق من القيم الحالية…');
+
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const docCache = new Map();
+      const uniqueKeys = [...new Set(rawFixes.map(f => `${f.collection}::${f.id}`))];
+      await Promise.all(uniqueKeys.map(async k => {
+        const [colName, docId] = k.split('::');
+        const snap = await userRef.collection(colName).doc(docId).get();
+        docCache.set(k, snap.exists ? snap.data() : null);
+      }));
+
+      state.aiAuditFixes = rawFixes.map((f, idx) => {
+        const data = docCache.get(`${f.collection}::${f.id}`);
+        if (!data) {
+          return { ...f, idx, status: 'missing', currentValue: '', selected: false };
+        }
+        const currentValue = data[f.field] !== undefined && data[f.field] !== null ? String(data[f.field]) : '';
+        if (currentValue.trim() === f.newValue.trim()) {
+          return { ...f, idx, status: 'unchanged', currentValue, selected: false };
+        }
+        if (f.field === 'type' && !VALID_TYPES.includes(f.newValue)) {
+          return { ...f, idx, status: 'missing', currentValue, reason: (f.reason ? f.reason + ' — ' : '') + 'قيمة type غير مسموحة', selected: false };
+        }
+        return { ...f, idx, status: 'ready', currentValue, selected: true };
+      });
+
+      renderAiAuditDiffs();
+      setSync('online', `متصل — ${activeLabel()}`);
+      const readyCount = state.aiAuditFixes.filter(f => f.status === 'ready').length;
+      toast(`تم تجهيز ${readyCount} فرق جاهز للمراجعة`, readyCount ? 'ok' : 'warn');
+    } catch (err) {
+      console.error('analyzeAiAuditResponse error:', err);
+      toast('فشل قراءة القاعدة: ' + (err.message || err), 'err');
+      setSync('offline', 'خطأ في القراءة');
+    } finally {
+      btn.disabled = false; btn.textContent = '🔎 عرض مقارنة قبل / بعد';
+    }
+  }
+
+  function updateAiAuditSummary() {
+    const selected = state.aiAuditFixes.filter(f => f.status === 'ready' && f.selected).length;
+    const total = state.aiAuditFixes.length;
+    const ready = state.aiAuditFixes.filter(f => f.status === 'ready').length;
+    $('#aiAuditDiffSummary').textContent = `${selected} محدد من ${ready} صالح (الإجمالي: ${total})`;
+    $('#btnApplyAiAuditFixes').disabled = selected === 0;
+  }
+
+  function renderAiAuditDiffs() {
+    const container = $('#aiAuditDiffContainer');
+    const list = $('#aiAuditDiffList');
+    if (!state.aiAuditFixes.length) { container.hidden = true; return; }
+    container.hidden = false;
+
+    list.innerHTML = state.aiAuditFixes.map((f, i) => {
+      const colBadge = f.collection === 'sentences'
+        ? '<span class="diff-badge sent">جملة</span>'
+        : '<span class="diff-badge dict">قاموس</span>';
+      const statusBadge = f.status === 'ready'
+        ? '<span class="diff-badge ok">جاهز</span>'
+        : f.status === 'unchanged'
+          ? '<span class="diff-badge warn">مطابق للحالي</span>'
+          : '<span class="diff-badge err">غير صالح / مفقود</span>';
+      const cardCls = f.status === 'missing' ? 'missing' : (f.status === 'unchanged' ? 'unchanged' : (f.selected ? 'selected' : ''));
+      const canToggle = f.status === 'ready';
+      return `<div class="diff-card ${cardCls}" data-diff-idx="${i}">
+        <div class="diff-head">
+          <div class="diff-meta">
+            <input type="checkbox" class="diff-chk" data-diff-chk="${i}" ${f.selected ? 'checked' : ''} ${canToggle ? '' : 'disabled'} style="width:16px;height:16px;accent-color:#7c3aed;" />
+            ${colBadge}
+            <span class="diff-badge field">${escapeHtml(f.field)}</span>
+            ${statusBadge}
+            <span style="font-size:10.5px;color:var(--text-soft);font-family:monospace;">${escapeHtml(f.id)}</span>
+          </div>
+        </div>
+        ${f.reason ? `<div class="diff-reason">💡 ${escapeHtml(f.reason)}</div>` : ''}
+        <div class="diff-grid">
+          <div class="diff-box old">
+            <div class="diff-box-label">قبل (القيمة الحالية في القاعدة)</div>
+            <div>${escapeHtml(f.currentValue || '— (فارغ) —')}</div>
+          </div>
+          <div class="diff-box new">
+            <div class="diff-box-label">بعد (التصحيح المقترح — قابل للتعديل)</div>
+            <textarea class="diff-new-input" data-diff-val="${i}" ${canToggle ? '' : 'disabled'}>${escapeHtml(f.newValue)}</textarea>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    $$('[data-diff-chk]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const idx = parseInt(chk.dataset.diffChk, 10);
+        if (state.aiAuditFixes[idx]) {
+          state.aiAuditFixes[idx].selected = chk.checked;
+          chk.closest('.diff-card')?.classList.toggle('selected', chk.checked);
+          updateAiAuditSummary();
+        }
+      });
+    });
+    $$('[data-diff-val]').forEach(ta => {
+      ta.addEventListener('input', () => {
+        const idx = parseInt(ta.dataset.diffVal, 10);
+        if (state.aiAuditFixes[idx]) state.aiAuditFixes[idx].newValue = ta.value;
+      });
+    });
+    updateAiAuditSummary();
+  }
+
+  async function applyAiAuditFixes() {
+    const selected = state.aiAuditFixes.filter(f => f.status === 'ready' && f.selected);
+    if (!selected.length) { toast('لا توجد تعديلات محددة', 'warn'); return; }
+    if (!(await askConfirm(`تطبيق ${selected.length} تصحيح على قاعدة بيانات ${activeLabel()}؟\nسيتم حفظ نسخة تراجع قبل التطبيق.`))) return;
+
+    const btn = $('#btnApplyAiAuditFixes');
+    btn.disabled = true; btn.textContent = 'جارٍ التطبيق…';
+    setSync('syncing', 'جارٍ تطبيق تصحيحات المدقق…');
+
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const now = Date.now();
+      const undoItems = selected.map(f => ({
+        collection: f.collection,
+        id: f.id,
+        field: f.field,
+        previousValue: f.currentValue
+      }));
+
+      for (let i = 0; i < selected.length; i += BATCH_LIMIT) {
+        const chunk = selected.slice(i, i + BATCH_LIMIT);
+        const batch = state.db.batch();
+        chunk.forEach(f => {
+          const update = { [f.field]: String(f.newValue).trim(), ai_audited: true, ai_audited_at: now, updated_at: now };
+          if (f.collection === 'sentences' && f.field === 'italian') {
+            update.dict_checked = false;
+          }
+          batch.update(userRef.collection(f.collection).doc(f.id), update);
+        });
+        await batch.commit();
+      }
+
+      saveAuditUndo({ timestamp: now, items: undoItems });
+      updateAiAuditUndoUI();
+      addHistoryEntry({ timestamp: now, sentNew: 0, sentDup: 0, dictNew: 0, dictAdded: selected.length, dictSame: 0, failed: 0, auditMode: true });
+
+      toast(`✅ تم تطبيق ${selected.length} تصحيح في ${activeLabel()}`, 'ok');
+      setSync('online', `متصل — ${activeLabel()} (تم التصحيح)`);
+      state.aiAuditFixes = [];
+      $('#aiAuditInput').value = '';
+      previewAiAuditInput();
+      $('#aiAuditDiffContainer').hidden = true;
+      refreshAiAuditStats(true);
+    } catch (err) {
+      console.error('applyAiAuditFixes error:', err);
+      toast('فشل التطبيق: ' + (err.message || err), 'err');
+      setSync('offline', 'فشل التطبيق');
+    } finally {
+      btn.disabled = false; btn.textContent = '💾 تطبيق المحدد';
+    }
+  }
+
+  async function undoLastAiAudit() {
+    const snap = loadAuditUndo();
+    if (!snap || !Array.isArray(snap.items) || !snap.items.length) { toast('لا توجد نسخة تراجع محفوظة', 'warn'); return; }
+    if (!(await askConfirm(`استرجاع ${snap.items.length} قيمة سابقة في ${activeLabel()}؟`))) return;
+
+    const btn = $('#btnAiAuditUndo');
+    btn.disabled = true;
+    setSync('syncing', 'جارٍ التراجع…');
+    try {
+      const userRef = state.db.collection('users').doc(activeUid());
+      const now = Date.now();
+      for (let i = 0; i < snap.items.length; i += BATCH_LIMIT) {
+        const chunk = snap.items.slice(i, i + BATCH_LIMIT);
+        const batch = state.db.batch();
+        chunk.forEach(it => {
+          const update = { [it.field]: it.previousValue, updated_at: now };
+          if (it.collection === 'sentences' && it.field === 'italian') update.dict_checked = false;
+          batch.update(userRef.collection(it.collection).doc(it.id), update);
+        });
+        await batch.commit();
+      }
+      saveAuditUndo(null);
+      updateAiAuditUndoUI();
+      toast(`↩️ تم التراجع عن ${snap.items.length} تعديل بنجاح`, 'ok');
+      setSync('online', `متصل — ${activeLabel()}`);
+    } catch (err) {
+      console.error('undoLastAiAudit error:', err);
+      toast('فشل التراجع: ' + (err.message || err), 'err');
+      setSync('offline', 'فشل التراجع');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /* ============ Events ============ */
   function bindEvents() {
+    // Level Selector cards
+    $$('[data-select-level]').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.selectLevel));
+    });
+    $('#btnSwitchLevel').addEventListener('click', showLevelGate);
+    $('#btnStatusSwitchLevel').addEventListener('click', showLevelGate);
+
     $$('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         $$('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
         $('#tab-json').hidden = btn.dataset.tab !== 'json';
         $('#tab-verbs').hidden = btn.dataset.tab !== 'verbs';
         $('#tab-drive').hidden = btn.dataset.tab !== 'drive';
+        $('#tab-audit').hidden = btn.dataset.tab !== 'audit';
+        if (btn.dataset.tab === 'audit') { updateAiAuditUndoUI(); refreshAiAuditStats(true); }
         if (btn.dataset.tab === 'verbs') loadVerbs();
       });
     });
@@ -2831,6 +3750,50 @@ ${lines.join('\n')}
     $('#btnCloseDriveBank').addEventListener('click', closeDriveBankModal);
     $('#btnClearDriveBank').addEventListener('click', clearDriveBank);
     $('#btnRestoreDriveBank').addEventListener('click', restoreDriveBankToEditor);
+
+    // AI Diff-Only Auditor events
+    $('#aiAuditScope').addEventListener('change', () => {
+      const v = $('#aiAuditScope').value;
+      $('#aiAuditIncludeDictWrap').hidden = (v === 'dict_only' || v === 'unaudited_dict' || v === 'audited_dict');
+    });
+    $('#btnRefreshAuditStats').addEventListener('click', () => refreshAiAuditStats(false));
+    $$('[data-qtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-qtab]').forEach(b => b.classList.toggle('active', b === btn));
+        state.aiAuditQueueTab = btn.dataset.qtab;
+        renderAiAuditQueueList();
+      });
+    });
+    $('#aiAuditQueueSearch').addEventListener('input', renderAiAuditQueueList);
+    $('#btnGenAiAuditPrompt').addEventListener('click', generateAiAuditBatch);
+    $('#btnShowLastAuditPrompt').addEventListener('click', () => {
+      if (!state.aiAuditLastPrompt) return;
+      state.modalPromptText = state.aiAuditLastPrompt;
+      state.modalPromptTitle = '🧠 برومبت التدقيق المستقل';
+      $('#promptModalTitle').textContent = state.modalPromptTitle;
+      $('#promptContent').textContent = state.modalPromptText;
+      $('#promptOverlay').classList.add('is-open');
+    });
+    $('#btnMarkBatchChecked').addEventListener('click', markLastAuditBatchChecked);
+    $('#aiAuditInput').addEventListener('input', previewAiAuditInput);
+    $('#btnAiAuditClear').addEventListener('click', () => {
+      $('#aiAuditInput').value = '';
+      state.aiAuditFixes = [];
+      $('#aiAuditDiffContainer').hidden = true;
+      previewAiAuditInput();
+      toast('تم المسح');
+    });
+    $('#btnAnalyzeAiAudit').addEventListener('click', analyzeAiAuditResponse);
+    $('#btnAiSelectAll').addEventListener('click', () => {
+      state.aiAuditFixes.forEach(f => { if (f.status === 'ready') f.selected = true; });
+      renderAiAuditDiffs();
+    });
+    $('#btnAiSelectNone').addEventListener('click', () => {
+      state.aiAuditFixes.forEach(f => { f.selected = false; });
+      renderAiAuditDiffs();
+    });
+    $('#btnApplyAiAuditFixes').addEventListener('click', applyAiAuditFixes);
+    $('#btnAiAuditUndo').addEventListener('click', undoLastAiAudit);
     $('#driveBankOverlay').addEventListener('click', e => { if (e.target === $('#driveBankOverlay')) closeDriveBankModal(); });
 
     $('#verbHasReflexive').addEventListener('change', e => { $('#verbReflexiveSection').hidden = !e.target.checked; });
@@ -2852,7 +3815,8 @@ ${lines.join('\n')}
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        if ($('#previewOverlay').classList.contains('is-open')) closePreviewModal();
+        if ($('#confirmOverlay').classList.contains('is-open')) $('#confirmNo').click();
+        else if ($('#previewOverlay').classList.contains('is-open')) closePreviewModal();
         else if ($('#driveBankOverlay').classList.contains('is-open')) closeDriveBankModal();
         else if ($('#promptOverlay').classList.contains('is-open')) closePromptModal();
         else if ($('#verbPromptOverlay').classList.contains('is-open')) closeVerbPromptModal();
@@ -2860,16 +3824,9 @@ ${lines.join('\n')}
     });
   }
 
-  async function boot() {
-    state.driveReviewBank = loadDriveReviewBank();
-    updateDriveBankUI();
+  function boot() {
     bindEvents();
-    renderHistory();
-    await initFirebase();
-    previewInput();
-    previewVerbAIInput();
-    previewDriveInput();
-    console.info('[Ingester — Friend Edition] Boot. USER_ID =', USER_ID, '| Project: a222-912ce');
+    showLevelGate();
   }
   document.addEventListener('DOMContentLoaded', boot);
 })();
