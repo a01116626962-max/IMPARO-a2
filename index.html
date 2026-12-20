@@ -1112,8 +1112,9 @@ body { min-height: 100vh; }
         </div>
 
         <div class="audit-export-meta" id="aiAuditExportMeta">لم يتم تصدير دفعة بعد في هذه الجلسة.</div>
-        <div id="aiAuditMarkCheckedWrap" style="margin-top:10px;" hidden>
-          <button class="drive-action-btn reactivate" id="btnMarkBatchChecked">✅ تعليم آخر دفعة كمفحوصة بـ AI (ai_audited: true)</button>
+        <div id="aiAuditMarkCheckedWrap" style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;" hidden>
+          <button class="drive-action-btn reactivate" id="btnMarkBatchChecked">✅ تعليم آخر دفعة كمفحوصة بـ AI</button>
+          <button class="mini-btn" id="btnDismissAuditBatch" title="إخفاء الدفعة المحفوظة بدون تعليم">✖️ تجاهل</button>
         </div>
       </div>
 
@@ -1136,6 +1137,10 @@ body { min-height: 100vh; }
         <div id="aiAuditDiffContainer" hidden>
           <div class="audit-toolbar">
             <span id="aiAuditDiffSummary" style="font-size:12.5px; font-weight:800; color:var(--text);">0 تعديل</span>
+            <label id="aiAuditMarkFullBatchWrap" class="audit-check-row" style="margin:6px 0 0; width:100%; order:3; color:#5b21b6; font-weight:700;" hidden>
+              <input type="checkbox" id="aiAuditMarkFullBatch" checked />
+              <span id="aiAuditMarkFullBatchLabel">تعليم كامل آخر دفعة مُصدّرة كمفحوصة بـ AI بعد التطبيق</span>
+            </label>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="mini-btn" id="btnAiSelectAll">☑️ تحديد الصالح</button>
               <button class="mini-btn" id="btnAiSelectNone">⬜ إلغاء التحديد</button>
@@ -1403,6 +1408,7 @@ ${lines.join('\n')}
   function activeHistoryKey() { return state.level ? state.level.historyKey : 'imparo_ingester_history_v3'; }
   function activeBankKey() { return state.level ? state.level.driveBankKey : 'imparo_drive_review_bank_v1'; }
   function activeAuditUndoKey() { return state.level ? ('imparo_ai_audit_undo_' + state.level.id) : 'imparo_ai_audit_undo_a1'; }
+  function activeAuditBatchKey() { return state.level ? ('imparo_ai_audit_batch_' + state.level.id) : 'imparo_ai_audit_batch_a1'; }
   function activeLabel() { return state.level ? state.level.label : ''; }
   function activeProjectId() { return state.level ? state.level.firebaseConfig.projectId : ''; }
 
@@ -1644,15 +1650,12 @@ ${lines.join('\n')}
     $('#driveInput').value = '';
     if ($('#aiAuditInput')) $('#aiAuditInput').value = '';
     state.aiAuditLastPrompt = '';
-    state.aiAuditLastSentenceIds = [];
-    state.aiAuditLastDictIds = [];
     state.aiAuditFixes = [];
     state.aiAuditStatsSentences = [];
     if ($('#aiAuditDiffContainer')) $('#aiAuditDiffContainer').hidden = true;
-    if ($('#aiAuditMarkCheckedWrap')) $('#aiAuditMarkCheckedWrap').hidden = true;
     if ($('#btnShowLastAuditPrompt')) $('#btnShowLastAuditPrompt').disabled = true;
-    if ($('#aiAuditExportMeta')) $('#aiAuditExportMeta').textContent = 'لم يتم تصدير دفعة بعد لهذا المستوى.';
     resetVerbForm();
+    syncBatchFromStorage();
     updateAiAuditUndoUI();
     updateDriveBankUI();
     renderHistory();
@@ -3168,6 +3171,54 @@ ${lines.join('\n')}
       else localStorage.setItem(activeAuditUndoKey(), JSON.stringify(obj));
     } catch {}
   }
+  function loadAuditBatch() {
+    try { return JSON.parse(localStorage.getItem(activeAuditBatchKey()) || 'null'); } catch { return null; }
+  }
+  function saveAuditBatch(obj) {
+    try {
+      if (!obj) localStorage.removeItem(activeAuditBatchKey());
+      else localStorage.setItem(activeAuditBatchKey(), JSON.stringify(obj));
+    } catch {}
+  }
+  function syncBatchFromStorage() {
+    const saved = loadAuditBatch();
+    if (saved && (Array.isArray(saved.sentenceIds) || Array.isArray(saved.dictIds))) {
+      state.aiAuditLastSentenceIds = Array.isArray(saved.sentenceIds) ? saved.sentenceIds : [];
+      state.aiAuditLastDictIds = Array.isArray(saved.dictIds) ? saved.dictIds : [];
+    } else {
+      state.aiAuditLastSentenceIds = [];
+      state.aiAuditLastDictIds = [];
+    }
+    updateAiAuditBatchUI();
+  }
+  function updateAiAuditBatchUI() {
+    const sIds = state.aiAuditLastSentenceIds || [];
+    const dIds = state.aiAuditLastDictIds || [];
+    const hasBatch = sIds.length > 0 || dIds.length > 0;
+
+    const markWrap = $('#aiAuditMarkCheckedWrap');
+    const markBtn = $('#btnMarkBatchChecked');
+    const fullWrap = $('#aiAuditMarkFullBatchWrap');
+    const fullLabel = $('#aiAuditMarkFullBatchLabel');
+    const exportMeta = $('#aiAuditExportMeta');
+
+    if (markWrap) markWrap.hidden = !hasBatch;
+    if (fullWrap) fullWrap.hidden = !hasBatch;
+
+    if (hasBatch) {
+      const desc = `${sIds.length} جملة · ${dIds.length} كلمة`;
+      if (markBtn) markBtn.textContent = `✅ تعليم آخر دفعة (${desc}) كمفحوصة بـ AI`;
+      if (fullLabel) fullLabel.textContent = `تعليم كامل آخر دفعة مُصدّرة (${desc}) كمفحوصة بـ AI بعد التطبيق`;
+      const saved = loadAuditBatch();
+      if (exportMeta && saved && saved.exportedAt && !state.aiAuditLastPrompt) {
+        const dt = new Date(saved.exportedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+        exportMeta.innerHTML = `دفعة محفوظة من <strong>${dt}</strong>: <strong>${sIds.length}</strong> جملة و<strong>${dIds.length}</strong> كلمة — المستوى: <strong>${activeLabel()}</strong>.`;
+      }
+    } else if (exportMeta && !state.aiAuditLastPrompt) {
+      exportMeta.textContent = 'لم يتم تصدير دفعة بعد لهذا المستوى.';
+    }
+  }
+
   function updateAiAuditUndoUI() {
     const bar = $('#aiAuditUndoBar');
     const txt = $('#aiAuditUndoText');
@@ -3425,12 +3476,13 @@ ${JSON.stringify(payload, null, 2)}`;
       state.aiAuditLastPrompt = promptText;
       state.aiAuditLastSentenceIds = sentenceIds;
       state.aiAuditLastDictIds = dictIds;
+      saveAuditBatch({ sentenceIds, dictIds, exportedAt: Date.now() });
       $('#btnShowLastAuditPrompt').disabled = false;
 
       const sCount = (payload.sentences || []).length;
       const dCount = (payload.dictionary || []).length;
       $('#aiAuditExportMeta').innerHTML = `تم تجهيز <strong>${sCount}</strong> جملة و<strong>${dCount}</strong> كلمة من أصل <strong>${totalFound}</strong> (Offset: ${offset}) — المستوى: <strong>${activeLabel()}</strong>.`;
-      $('#aiAuditMarkCheckedWrap').hidden = (sentenceIds.length === 0 && dictIds.length === 0);
+      updateAiAuditBatchUI();
 
       setSync('online', `متصل — ${activeLabel()}`);
       await copyPromptText(promptText, btn, `✅ تم نسخ برومبت التدقيق (${sCount} جملة · ${dCount} كلمة)`, '🧠 برومبت التدقيق المستقل');
@@ -3461,8 +3513,11 @@ ${JSON.stringify(payload, null, 2)}`;
         chunk.forEach(op => batch.update(userRef.collection(op.col).doc(op.id), { ai_audited: true, ai_audited_at: now }));
         await batch.commit();
       }
+      saveAuditBatch(null);
+      state.aiAuditLastSentenceIds = [];
+      state.aiAuditLastDictIds = [];
+      updateAiAuditBatchUI();
       toast(`✅ تم تعليم ${sIds.length} جملة و${dIds.length} كلمة كمفحوصة بـ AI`, 'ok');
-      $('#aiAuditMarkCheckedWrap').hidden = true;
       refreshAiAuditStats(true);
     } catch (err) {
       console.error(err);
@@ -3660,13 +3715,16 @@ ${JSON.stringify(payload, null, 2)}`;
         if (state.aiAuditFixes[idx]) state.aiAuditFixes[idx].newValue = ta.value;
       });
     });
+    updateAiAuditBatchUI();
     updateAiAuditSummary();
   }
 
   async function applyAiAuditFixes() {
     const selected = state.aiAuditFixes.filter(f => f.status === 'ready' && f.selected);
     if (!selected.length) { toast('لا توجد تعديلات محددة', 'warn'); return; }
-    if (!(await askConfirm(`تطبيق ${selected.length} تصحيح على قاعدة بيانات ${activeLabel()}؟\nسيتم حفظ نسخة تراجع قبل التطبيق.`))) return;
+    const willMarkAll = $('#aiAuditMarkFullBatch') && $('#aiAuditMarkFullBatch').checked && !$('#aiAuditMarkFullBatchWrap').hidden;
+    const extraConfirm = willMarkAll ? `\nوسيتِم تعليم كامل الدفعة (${(state.aiAuditLastSentenceIds||[]).length} جملة · ${(state.aiAuditLastDictIds||[]).length} كلمة) كمفحوصة بـ AI.` : '';
+    if (!(await askConfirm(`تطبيق ${selected.length} تصحيح على قاعدة بيانات ${activeLabel()}؟${extraConfirm}\nسيتم حفظ نسخة تراجع قبل التطبيق.`))) return;
 
     const btn = $('#btnApplyAiAuditFixes');
     btn.disabled = true; btn.textContent = 'جارٍ التطبيق…';
@@ -3682,6 +3740,7 @@ ${JSON.stringify(payload, null, 2)}`;
         previousValue: f.currentValue
       }));
 
+      const alreadyUpdatedKeys = new Set();
       for (let i = 0; i < selected.length; i += BATCH_LIMIT) {
         const chunk = selected.slice(i, i + BATCH_LIMIT);
         const batch = state.db.batch();
@@ -3690,16 +3749,45 @@ ${JSON.stringify(payload, null, 2)}`;
           if (f.collection === 'sentences' && f.field === 'italian') {
             update.dict_checked = false;
           }
+          alreadyUpdatedKeys.add(`${f.collection}::${f.id}`);
           batch.update(userRef.collection(f.collection).doc(f.id), update);
         });
         await batch.commit();
+      }
+
+      // Mark entire exported batch as ai_audited if option is checked
+      const shouldMarkFull = $('#aiAuditMarkFullBatch') && $('#aiAuditMarkFullBatch').checked && !$('#aiAuditMarkFullBatchWrap').hidden;
+      let batchMarkedS = 0, batchMarkedD = 0;
+      if (shouldMarkFull) {
+        const extraOps = [];
+        (state.aiAuditLastSentenceIds || []).forEach(id => {
+          batchMarkedS++;
+          if (!alreadyUpdatedKeys.has(`sentences::${id}`)) extraOps.push({ col: 'sentences', id });
+        });
+        (state.aiAuditLastDictIds || []).forEach(id => {
+          batchMarkedD++;
+          if (!alreadyUpdatedKeys.has(`dictionary::${id}`)) extraOps.push({ col: 'dictionary', id });
+        });
+        for (let i = 0; i < extraOps.length; i += BATCH_LIMIT) {
+          const chunk = extraOps.slice(i, i + BATCH_LIMIT);
+          const batch = state.db.batch();
+          chunk.forEach(op => batch.update(userRef.collection(op.col).doc(op.id), { ai_audited: true, ai_audited_at: now }));
+          await batch.commit();
+        }
+        saveAuditBatch(null);
+        state.aiAuditLastSentenceIds = [];
+        state.aiAuditLastDictIds = [];
+        updateAiAuditBatchUI();
       }
 
       saveAuditUndo({ timestamp: now, items: undoItems });
       updateAiAuditUndoUI();
       addHistoryEntry({ timestamp: now, sentNew: 0, sentDup: 0, dictNew: 0, dictAdded: selected.length, dictSame: 0, failed: 0, auditMode: true });
 
-      toast(`✅ تم تطبيق ${selected.length} تصحيح في ${activeLabel()}`, 'ok');
+      const msg = shouldMarkFull
+        ? `✅ طُبّق ${selected.length} تصحيح · وعُلّمت ${batchMarkedS} جملة و${batchMarkedD} كلمة كمفحوصة`
+        : `✅ تم تطبيق ${selected.length} تصحيح في ${activeLabel()}`;
+      toast(msg, 'ok');
       setSync('online', `متصل — ${activeLabel()} (تم التصحيح)`);
       state.aiAuditFixes = [];
       $('#aiAuditInput').value = '';
@@ -3765,7 +3853,7 @@ ${JSON.stringify(payload, null, 2)}`;
         $('#tab-verbs').hidden = btn.dataset.tab !== 'verbs';
         $('#tab-drive').hidden = btn.dataset.tab !== 'drive';
         $('#tab-audit').hidden = btn.dataset.tab !== 'audit';
-        if (btn.dataset.tab === 'audit') { updateAiAuditUndoUI(); refreshAiAuditStats(true); }
+        if (btn.dataset.tab === 'audit') { syncBatchFromStorage(); updateAiAuditUndoUI(); refreshAiAuditStats(true); }
         if (btn.dataset.tab === 'verbs') loadVerbs();
       });
     });
@@ -3832,6 +3920,13 @@ ${JSON.stringify(payload, null, 2)}`;
       $('#promptOverlay').classList.add('is-open');
     });
     $('#btnMarkBatchChecked').addEventListener('click', markLastAuditBatchChecked);
+    $('#btnDismissAuditBatch').addEventListener('click', () => {
+      saveAuditBatch(null);
+      state.aiAuditLastSentenceIds = [];
+      state.aiAuditLastDictIds = [];
+      updateAiAuditBatchUI();
+      toast('تم تجاهل الدفعة المحفوظة', 'ok');
+    });
     $('#aiAuditInput').addEventListener('input', previewAiAuditInput);
     $('#btnAiAuditClear').addEventListener('click', () => {
       $('#aiAuditInput').value = '';
