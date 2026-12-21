@@ -1398,7 +1398,8 @@ ${lines.join('\n')}
     aiAuditLastDictIds: [],
     aiAuditFixes: [],
     aiAuditStatsSentences: [],
-    aiAuditQueueTab: 'unaudited'
+    aiAuditQueueTab: 'unaudited',
+    aiAuditCache: null // { levelId, sentences: [...], dict: [...] }
   };
 
   const $ = sel => document.querySelector(sel);
@@ -1411,6 +1412,21 @@ ${lines.join('\n')}
   function activeAuditBatchKey() { return state.level ? ('imparo_ai_audit_batch_' + state.level.id) : 'imparo_ai_audit_batch_a1'; }
   function activeLabel() { return state.level ? state.level.label : ''; }
   function activeProjectId() { return state.level ? state.level.firebaseConfig.projectId : ''; }
+
+  function newRevToken(prefix = 'web_ingester') {
+    return `${prefix}_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+  }
+  function touchSyncMeta({ sentences = false, dict = false, verbs = false } = {}) {
+    if (!state.ready || !state.db || !activeUid() || (!sentences && !dict && !verbs)) return Promise.resolve();
+    const payload = { last_writer: 'web_ingester', last_write_at: Date.now() };
+    if (sentences) payload.sentences_rev = newRevToken('web_ingester');
+    if (dict) payload.dict_rev = newRevToken('web_ingester');
+    if (verbs) payload.verbs_rev = newRevToken('web_ingester');
+    return state.db.collection('users').doc(activeUid()).collection('meta').doc('sync')
+      .set(payload, { merge: true })
+      .catch(e => console.warn('[SyncMeta] touch:', e));
+  }
+  function invalidateAiAuditCache() { state.aiAuditCache = null; }
 
   function toast(msg, type = 'info') {
     const el = $('#toast'); if (!el) return;
@@ -1652,6 +1668,7 @@ ${lines.join('\n')}
     state.aiAuditLastPrompt = '';
     state.aiAuditFixes = [];
     state.aiAuditStatsSentences = [];
+    invalidateAiAuditCache();
     if ($('#aiAuditDiffContainer')) $('#aiAuditDiffContainer').hidden = true;
     if ($('#btnShowLastAuditPrompt')) $('#btnShowLastAuditPrompt').disabled = true;
     resetVerbForm();
@@ -1765,6 +1782,7 @@ ${lines.join('\n')}
     try {
       setSync('syncing', 'جارٍ الحذف…');
       await verbsCol().doc(id).delete();
+      touchSyncMeta({ verbs: true });
       state.verbs = state.verbs.filter(x => x.id !== id);
       renderVerbsList();
       setSync('online', `متصل — ${activeLabel()} (${activeProjectId()})`);
@@ -1792,6 +1810,7 @@ ${lines.join('\n')}
       setSync('syncing', 'جارٍ الحفظ…');
       const key = exactKey(infinitive);
       await verbsCol().doc(key).set(data, { merge: true });
+      touchSyncMeta({ verbs: true });
       data.id = key;
       const idx = state.verbs.findIndex(x => x.id === key);
       if (idx >= 0) state.verbs[idx] = data; else state.verbs.push(data);
@@ -2849,6 +2868,7 @@ ${lines.join('\n')}
           applied += chunk.length;
         } catch (err) { console.error('Batch apply error:', err); failed += chunk.length; }
       }
+      if (applied > 0) { touchSyncMeta({ sentences: true }); invalidateAiAuditCache(); }
       const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
       if (failed === 0) {
         toast(`✅ تم تطبيق ${applied} تعديل في ${activeLabel()} (${elapsed}s)`, 'ok');
@@ -2942,6 +2962,13 @@ ${lines.join('\n')}
         } catch (err) { console.error(err); failed += chunk.length; }
       }
 
+      if (ops.length > failed) {
+        touchSyncMeta({
+          sentences: sentencesToUpload.length > 0,
+          dict: (p._dictOps.length > 0 || collisionsApplied > 0)
+        });
+        invalidateAiAuditCache();
+      }
       const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
       renderResults({
         sentNew: sentencesToUpload.length, sentDup: p.sentDup,
@@ -3248,18 +3275,29 @@ ${lines.join('\n')}
     return out;
   }
 
-  async function refreshAiAuditStats(silent = false) {
+  async function ensureAiAuditCache(forceRefresh = false) {
+    const lvlId = state.level && state.level.id;
+    if (!forceRefresh && state.aiAuditCache && state.aiAuditCache.levelId === lvlId) {
+      return state.aiAuditCache;
+    }
+    const userRef = state.db.collection('users').doc(activeUid());
+    const [sSnap, dSnap] = await Promise.all([
+      userRef.collection('sentences').get(),
+      userRef.collection('dictionary').get()
+    ]);
+    const sentences = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const dict = dSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.aiAuditCache = { levelId: lvlId, sentences, dict };
+    return state.aiAuditCache;
+  }
+
+  async function refreshAiAuditStats(silent = false, forceRefresh = false) {
     if (!state.ready || !state.db) { if (!silent) toast('انتظر الاتصال بقاعدة البيانات', 'warn'); return; }
     const btn = $('#btnRefreshAuditStats');
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحساب…'; }
     try {
-      const userRef = state.db.collection('users').doc(activeUid());
-      const [sSnap, dSnap] = await Promise.all([
-        userRef.collection('sentences').get(),
-        userRef.collection('dictionary').get()
-      ]);
-
-      const sentences = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const cache = await ensureAiAuditCache(forceRefresh);
+      const sentences = cache.sentences.slice();
       sentences.sort((a, b) => (b.ai_audited_at || b.created_at || 0) - (a.ai_audited_at || a.created_at || 0));
       state.aiAuditStatsSentences = sentences;
 
@@ -3268,7 +3306,7 @@ ${lines.join('\n')}
       const sLeft = sTotal - sDone;
       const sPct = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
 
-      const dDocs = dSnap.docs.map(d => d.data());
+      const dDocs = cache.dict;
       const dTotal = dDocs.length;
       const dDone = dDocs.filter(d => d.ai_audited === true).length;
       const dLeft = dTotal - dDone;
@@ -3345,8 +3383,12 @@ ${lines.join('\n')}
         ai_audited: val,
         ai_audited_at: val ? now : null
       });
+      if (state.aiAuditCache) {
+        const hit = state.aiAuditCache.sentences.find(s => s.id === id);
+        if (hit) { hit.ai_audited = val; hit.ai_audited_at = val ? now : null; }
+      }
       toast(val ? '✅ تم تعليم الجملة كمفحوصة' : '↩️ أُعيدت الجملة لطابور الفحص', 'ok');
-      refreshAiAuditStats(true);
+      refreshAiAuditStats(true, false);
     } catch (err) {
       console.error(err);
       toast('فشل التحديث: ' + (err.message || err), 'err');
@@ -3401,15 +3443,14 @@ ${JSON.stringify(payload, null, 2)}`;
     setSync('syncing', 'جارٍ قراءة دفعة التدقيق…');
 
     try {
-      const userRef = state.db.collection('users').doc(activeUid());
+      const cache = await ensureAiAuditCache(false);
       const payload = {};
       let sentenceIds = [];
       let dictIds = [];
       let totalFound = 0;
 
       if (isDictScope) {
-        const snap = await userRef.collection('dictionary').get();
-        let docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let docs = cache.dict.slice();
         if (scope === 'unaudited_dict') docs = docs.filter(d => d.ai_audited !== true);
         if (scope === 'audited_dict') docs = docs.filter(d => d.ai_audited === true);
         docs.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
@@ -3429,8 +3470,7 @@ ${JSON.stringify(payload, null, 2)}`;
           ...(d.summary ? { summary: d.summary } : {})
         }));
       } else {
-        const snap = await userRef.collection('sentences').get();
-        let docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let docs = cache.sentences.slice();
         if (scope === 'unaudited_sent') docs = docs.filter(s => s.ai_audited !== true);
         if (scope === 'audited_sent') docs = docs.filter(s => s.ai_audited === true);
         if (scope === 'recent') docs.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
@@ -3452,14 +3492,12 @@ ${JSON.stringify(payload, null, 2)}`;
         if (includeDict) {
           const tokenSet = new Set();
           slice.forEach(s => extractCandidateTokens(s.italian).forEach(t => tokenSet.add(t)));
-          const dSnap = await userRef.collection('dictionary').get();
           const matchedDict = [];
-          dSnap.forEach(doc => {
-            if (tokenSet.has(doc.id)) {
-              const d = doc.data();
-              dictIds.push(doc.id);
+          cache.dict.forEach(d => {
+            if (tokenSet.has(d.id)) {
+              dictIds.push(d.id);
               matchedDict.push({
-                id: doc.id,
+                id: d.id,
                 word: d.word || '',
                 lemma: d.lemma || '',
                 type: d.type || 'word',
@@ -3513,12 +3551,17 @@ ${JSON.stringify(payload, null, 2)}`;
         chunk.forEach(op => batch.update(userRef.collection(op.col).doc(op.id), { ai_audited: true, ai_audited_at: now }));
         await batch.commit();
       }
+      if (state.aiAuditCache) {
+        const sSet = new Set(sIds), dSet = new Set(dIds);
+        state.aiAuditCache.sentences.forEach(s => { if (sSet.has(s.id)) { s.ai_audited = true; s.ai_audited_at = now; } });
+        state.aiAuditCache.dict.forEach(d => { if (dSet.has(d.id)) { d.ai_audited = true; d.ai_audited_at = now; } });
+      }
       saveAuditBatch(null);
       state.aiAuditLastSentenceIds = [];
       state.aiAuditLastDictIds = [];
       updateAiAuditBatchUI();
       toast(`✅ تم تعليم ${sIds.length} جملة و${dIds.length} كلمة كمفحوصة بـ AI`, 'ok');
-      refreshAiAuditStats(true);
+      refreshAiAuditStats(true, false);
     } catch (err) {
       console.error(err);
       toast('فشل التحديث: ' + (err.message || err), 'err');
@@ -3774,12 +3817,33 @@ ${JSON.stringify(payload, null, 2)}`;
           chunk.forEach(op => batch.update(userRef.collection(op.col).doc(op.id), { ai_audited: true, ai_audited_at: now }));
           await batch.commit();
         }
+        if (state.aiAuditCache) {
+          const sSet = new Set(state.aiAuditLastSentenceIds || []);
+          const dSet = new Set(state.aiAuditLastDictIds || []);
+          state.aiAuditCache.sentences.forEach(s => { if (sSet.has(s.id)) { s.ai_audited = true; s.ai_audited_at = now; } });
+          state.aiAuditCache.dict.forEach(d => { if (dSet.has(d.id)) { d.ai_audited = true; d.ai_audited_at = now; } });
+        }
         saveAuditBatch(null);
         state.aiAuditLastSentenceIds = [];
         state.aiAuditLastDictIds = [];
         updateAiAuditBatchUI();
       }
 
+      touchSyncMeta({
+        sentences: selected.some(f => f.collection === 'sentences'),
+        dict: selected.some(f => f.collection === 'dictionary')
+      });
+      if (state.aiAuditCache) {
+        selected.forEach(f => {
+          const list = f.collection === 'sentences' ? state.aiAuditCache.sentences : state.aiAuditCache.dict;
+          const hit = list.find(x => x.id === f.id);
+          if (hit) {
+            hit[f.field] = String(f.newValue).trim();
+            hit.ai_audited = true; hit.ai_audited_at = now; hit.updated_at = now;
+            if (f.collection === 'sentences' && f.field === 'italian') hit.dict_checked = false;
+          }
+        });
+      }
       saveAuditUndo({ timestamp: now, items: undoItems });
       updateAiAuditUndoUI();
       addHistoryEntry({ timestamp: now, sentNew: 0, sentDup: 0, dictNew: 0, dictAdded: selected.length, dictSame: 0, failed: 0, auditMode: true });
@@ -3793,7 +3857,7 @@ ${JSON.stringify(payload, null, 2)}`;
       $('#aiAuditInput').value = '';
       previewAiAuditInput();
       $('#aiAuditDiffContainer').hidden = true;
-      refreshAiAuditStats(true);
+      refreshAiAuditStats(true, false);
     } catch (err) {
       console.error('applyAiAuditFixes error:', err);
       toast('فشل التطبيق: ' + (err.message || err), 'err');
@@ -3824,6 +3888,11 @@ ${JSON.stringify(payload, null, 2)}`;
         });
         await batch.commit();
       }
+      touchSyncMeta({
+        sentences: snap.items.some(it => it.collection === 'sentences'),
+        dict: snap.items.some(it => it.collection === 'dictionary')
+      });
+      invalidateAiAuditCache();
       saveAuditUndo(null);
       updateAiAuditUndoUI();
       toast(`↩️ تم التراجع عن ${snap.items.length} تعديل بنجاح`, 'ok');
@@ -3901,7 +3970,7 @@ ${JSON.stringify(payload, null, 2)}`;
       const v = $('#aiAuditScope').value;
       $('#aiAuditIncludeDictWrap').hidden = (v === 'dict_only' || v === 'unaudited_dict' || v === 'audited_dict');
     });
-    $('#btnRefreshAuditStats').addEventListener('click', () => refreshAiAuditStats(false));
+    $('#btnRefreshAuditStats').addEventListener('click', () => refreshAiAuditStats(false, true));
     $$('[data-qtab]').forEach(btn => {
       btn.addEventListener('click', () => {
         $$('[data-qtab]').forEach(b => b.classList.toggle('active', b === btn));
